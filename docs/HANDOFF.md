@@ -54,3 +54,11 @@
 
 - `history/index.json` 為首發空清單 `[]`，`tools/blocked-versions.json` 為 `[]`。
 - 正式站 `/ph-ot-nightdiff/` 啟用後，GoatCounter 僅於線上頂層可見頁面計數一次，完全隔離本機試算資料與查詢參數。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T14:02:23.771Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ph-ot-nightdiff（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ph-ot-nightdiff/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ph-ot-nightdiff --sync --queue` 投遞至 `webApps` 待合批收錄。
