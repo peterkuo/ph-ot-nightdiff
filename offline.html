@@ -1,120 +1,1351 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ph-ot-nightdiff — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Philippines DOLE overtime (125% ordinary / 130% rest &amp; special), Night Shift Differential (+10% 10PM–6AM), Regular Holiday (200%), and Special Non-Working Day (130%) offline calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ph-ot-nightdiff">
-  <meta property="og:description" content="ph-ot-nightdiff — a simple offline counter for phones, tablets and desktops.">
-  <title>ph-ot-nightdiff</title>
+  <meta property="og:title" content="PH Overtime &amp; Holiday Pay">
+  <meta property="og:description" content="Calculate Philippines DOLE overtime, night shift differential (+10%), regular holiday (200%), and special day pay offline in integer centavos.">
+  <title>PH Overtime &amp; Holiday Pay</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #1f2922;
+  --muted: #526056;
+  --accent: #245143;
+  --accent-ink: #ffffff;
+  --accent-soft: #e4eee9;
+  --warn: #8a5314;
+  --warn-bg: #fbf2df;
+  --warn-border: #e4ca96;
+  --danger: #932c2c;
+  --danger-bg: #faebeb;
+  --line: #dad7cc;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(24px, 4svh, 52px); }
 }
+
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 10px; }
 }
+
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 18px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+}
+
+.beta-tag { font-weight: 500; }
+.byline { opacity: 0.85; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  flex: none;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.law-banner {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.mobile-tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.mobile-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.panel.is-active { display: grid; }
+
+.mobile-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.mobile-live-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.mobile-live-lbl {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mobile-live-copy strong {
+  font-size: 1.38rem;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.mobile-live-copy small {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+@media (min-width: 920px) {
+  :root { --top-gap: 14px; }
+  body { padding-bottom: 14px; }
+  main { gap: 8px; }
+  .mobile-tabs, .mobile-live-bar { display: none; }
+  .workspace {
+    grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .panel { display: grid; gap: 10px; }
+  .card { padding: 11px 14px; gap: 8px; }
+  .day-btn { min-height: 44px; padding: 5px 9px; }
+  .seg-inline, .preset-btn, .mode-chip, .btn-soft, .btn-ghost { min-height: 36px; }
+  .exceptions-box { padding-top: 4px; }
+  .exceptions-box summary { min-height: 32px; }
+  .field-head { flex-wrap: nowrap; }
+  .hours-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .right-col {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rate-equiv {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.basis-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.factor-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-inline {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.seg-inline[aria-pressed="true"],
+.mode-chip[aria-pressed="true"],
+.day-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.input-box:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.currency-prefix {
+  font-weight: 700;
+  color: var(--muted);
+  flex: none;
+}
+
+.input-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: start;
+}
+
+.day-btn strong {
+  font-size: 0.83rem;
+  line-height: 1.2;
+}
+
+.day-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-btn[aria-pressed="true"] small {
+  color: #e4eee9;
+}
+
+.input-mode-toggle {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.mode-chip {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.hours-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.clock-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.clock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mini-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.mini-field span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-field input,
+.mini-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.94rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.split-chips {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.exceptions-box {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.exceptions-box summary {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.exceptions-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.check-line.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.check-line input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.utility-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-primary {
+  flex: 1 1 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-soft {
+  flex: 1 1 7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-mini {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.btn-mini-danger {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--line);
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Result Card */
+.result-card { gap: 10px; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+#heroOutput {
+  display: block;
+  font-size: clamp(1.9rem, 4vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.breakdown-table td,
+.breakdown-table th {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: start;
+}
+
+.breakdown-table tr td span {
+  display: block;
+  font-weight: 600;
+}
+
+.formula-note {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.amount-cell {
+  text-align: end !important;
+  font-weight: 700;
+  white-space: nowrap;
+  padding-inline-start: 10px !important;
+}
+
+.breakdown-table tfoot th,
+.breakdown-table tfoot td {
+  border-bottom: 0;
+  padding-top: 9px;
+  font-size: 0.96rem;
+}
+
+.total-cell {
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.rate-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rate-chip {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.rate-chip span {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+
+.rate-chip strong {
+  font-size: 0.88rem;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* Cut-off Shift Log */
+.log-card { gap: 8px; }
+
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.log-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.log-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.log-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.log-item-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  min-width: 0;
+}
+
+.log-item-info strong {
+  font-size: 0.82rem;
+}
+
+.log-item-info small {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.log-item-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.log-item-total {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.log-del-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.muted { margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .basis-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clock-grid > :last-child { grid-column: span 2; }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem; }
+p { margin-top: .25rem; }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--surface-alt); overflow-wrap: anywhere; font-weight: 700; }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 #update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; margin-top: 12px; }
+#update:disabled { opacity: .6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem; }
+#offline { overflow-wrap: anywhere; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: .72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#undoBtn[hidden] { display: none; }
+#undoBtn {
+  min-width: auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Print-only formal A4 slip */
+.print-sheet { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body {
+    background: #ffffff;
+    color: #111111;
+    padding: 0;
+    display: block;
+  }
+  main { width: 100%; display: block; }
+  .topbar, .law-banner, .mobile-tabs, .workspace, dialog, #toast { display: none !important; }
+  .print-sheet {
+    display: block !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #1f2922;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .print-header h1 {
+    margin: 0 0 3px;
+    font-size: 14pt;
+  }
+  .print-header p {
+    margin: 0;
+    font-size: 9.5pt;
+    color: #444;
+  }
+  .print-tag {
+    font-size: 9pt;
+    font-weight: 700;
+    border: 1px solid #333;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+  }
+  .print-table th, .print-table td {
+    border: 1px solid #ccc;
+    padding: 6px 8px;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-table th {
+    background: #f2f2f2;
+    font-weight: 700;
+  }
+  .print-table .num-col { text-align: end; }
+  .print-disclaimer {
+    margin-top: 14px;
+    font-size: 8.5pt;
+    color: #555;
+    border-top: 1px solid #ccc;
+    padding-top: 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">ph-ot-nightdiff</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">PH Overtime &amp; Holiday Pay</strong>
+          <span class="region-badge" data-text="regionBadge" dir="ltr">PH</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; DOLE Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="lawExpiryBanner" class="law-banner" role="status" hidden data-text="lawExpiryBanner">
+      Statutory review date passed (2025–2026 baseline). Please verify rates against the latest DOLE advisory; calculations remain open for reference.
+    </div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="Calculator views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculator</button>
+      <button id="tabBreakdown" type="button" role="tab" aria-selected="false" aria-controls="panelBreakdown" data-text="tabBreakdown">Breakdown &amp; Log</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active left-col" aria-labelledby="tabCalc">
+        <div class="mobile-live-bar" aria-live="polite">
+          <div class="mobile-live-copy">
+            <span class="mobile-live-lbl" data-text="mobileTotalLabel">Total Gross Shift Pay</span>
+            <strong id="mobileTotalVal" class="num" dir="ltr">₱0.00</strong>
+            <small id="mobileLiveSub" class="num" dir="ltr">Ordinary Day · 100% / 125% OT</small>
+          </div>
+          <button id="jumpBreakdownBtn" type="button" class="btn-mini" data-text="mobileViewDetails">Breakdown</button>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <span class="label" data-text="basisLabel">Wage rate basis</span>
+            <div class="basis-row" role="group" aria-label="Wage rate basis">
+              <button type="button" class="seg-inline" data-basis="daily" aria-pressed="true" data-text="basisDaily">Daily (÷ 8h)</button>
+              <button type="button" class="seg-inline" data-basis="hourly" aria-pressed="false" data-text="basisHourly">Hourly</button>
+              <button type="button" class="seg-inline" data-basis="monthly" aria-pressed="false" data-text="basisMonthly">Monthly</button>
+            </div>
+          </div>
+
+          <div id="monthlyFactorGroup" class="field" hidden>
+            <span class="label" data-text="monthlyFactorLabel">DOLE annual workdays factor</span>
+            <div class="factor-row" role="group" aria-label="Annual workdays factor">
+              <button type="button" class="seg-inline" data-factor="261" aria-pressed="true" data-text="factor261">261 days (5-day wk)</button>
+              <button type="button" class="seg-inline" data-factor="313" aria-pressed="false" data-text="factor313">313 days (6-day wk)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="rateInput" class="label" data-text="rateLabel">Base rate (PHP)</label>
+              <span id="rateRefEquiv" class="rate-equiv num" dir="ltr">₱100.00/hr · ₱800.00/day</span>
+            </div>
+            <div class="stepper">
+              <button id="rateDown" type="button" aria-label="Decrease rate">−50</button>
+              <div class="input-box">
+                <span class="currency-prefix" aria-hidden="true">₱</span>
+                <input id="rateInput" type="number" inputmode="decimal" min="0" max="1000000" step="1" value="800" size="1" dir="ltr">
+              </div>
+              <button id="rateUp" type="button" aria-label="Increase rate">+50</button>
+            </div>
+            <div id="presetRow" class="preset-row" role="group" aria-label="Quick wage presets">
+              <button type="button" class="preset-btn" data-preset-idx="0">₱645</button>
+              <button type="button" class="preset-btn" data-preset-idx="1">₱800</button>
+              <button type="button" class="preset-btn" data-preset-idx="2">₱1,000</button>
+              <button type="button" class="preset-btn" data-preset-idx="3">₱1,500</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="dayTypeLabel">DOLE day classification</span>
+            <div class="day-grid" role="group" aria-label="Day classification">
+              <button type="button" class="day-btn" data-day="ordinary" aria-pressed="true">
+                <strong data-text="dayOrdinary">Ordinary Day</strong>
+                <small data-text="dayOrdinarySub">100% · OT 125%</small>
+              </button>
+              <button type="button" class="day-btn" data-day="rest" aria-pressed="false">
+                <strong data-text="dayRest">Rest Day</strong>
+                <small data-text="dayRestSub">130% · OT 169%</small>
+              </button>
+              <button type="button" class="day-btn" data-day="special" aria-pressed="false">
+                <strong data-text="daySpecial">Special Non-Work</strong>
+                <small data-text="daySpecialSub">130% · OT 169%</small>
+              </button>
+              <button type="button" class="day-btn" data-day="special_rest" aria-pressed="false">
+                <strong data-text="daySpecialRest">Special + Rest</strong>
+                <small data-text="daySpecialRestSub">150% · OT 195%</small>
+              </button>
+              <button type="button" class="day-btn" data-day="regular_holiday" aria-pressed="false">
+                <strong data-text="dayRegularHoliday">Regular Holiday</strong>
+                <small data-text="dayRegularHolidaySub">200% · OT 260%</small>
+              </button>
+              <button type="button" class="day-btn" data-day="regular_holiday_rest" aria-pressed="false">
+                <strong data-text="dayRegularHolidayRest">Reg. Hol. + Rest</strong>
+                <small data-text="dayRegularHolidayRestSub">260% · OT 338%</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="label" data-text="hoursSectionLabel">Hours &amp; NSD (10PM–6AM)</span>
+              <div class="input-mode-toggle" role="group" aria-label="Hours input mode">
+                <button type="button" class="mode-chip" data-input-mode="hours" aria-pressed="true" data-text="modeHours">By Hours</button>
+                <button type="button" class="mode-chip" data-input-mode="clock" aria-pressed="false" data-text="modeClock">By Shift Clock</button>
+              </div>
+            </div>
+
+            <div id="hoursModePanel" class="hours-grid">
+              <label class="mini-field">
+                <span data-text="regHoursLabel">Regular hrs (max 8)</span>
+                <input id="regHoursInput" type="number" inputmode="decimal" min="0" max="8" step="0.25" value="8" size="1" dir="ltr">
+              </label>
+              <label class="mini-field">
+                <span data-text="otHoursLabel">Overtime hrs (&gt; 8h)</span>
+                <input id="otHoursInput" type="number" inputmode="decimal" min="0" max="16" step="0.25" value="2" size="1" dir="ltr">
+              </label>
+              <label class="mini-field">
+                <span data-text="nsdRegHoursLabel">NSD hrs (Reg, +10%)</span>
+                <input id="nsdRegHoursInput" type="number" inputmode="decimal" min="0" max="8" step="0.25" value="2" size="1" dir="ltr">
+              </label>
+              <label class="mini-field">
+                <span data-text="nsdOtHoursLabel">NSD hrs (OT, +10%)</span>
+                <input id="nsdOtHoursInput" type="number" inputmode="decimal" min="0" max="16" step="0.25" value="0" size="1" dir="ltr">
+              </label>
+            </div>
+
+            <div id="clockModePanel" class="clock-panel" hidden>
+              <div class="clock-grid">
+                <label class="mini-field">
+                  <span data-text="shiftStartLabel">Clock in</span>
+                  <input id="shiftStartInput" type="time" value="14:00" size="1" dir="ltr">
+                </label>
+                <label class="mini-field">
+                  <span data-text="shiftEndLabel">Clock out</span>
+                  <input id="shiftEndInput" type="time" value="00:00" size="1" dir="ltr">
+                </label>
+                <label class="mini-field">
+                  <span data-text="breakMinsLabel">Unpaid break</span>
+                  <select id="breakMinsSelect">
+                    <option value="0">0 min</option>
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60" selected>60 min</option>
+                    <option value="90">90 min</option>
+                  </select>
+                </label>
+              </div>
+              <div id="clockSplitChips" class="split-chips num" dir="ltr">Reg 8.00h · OT 1.00h · NSD 1.00h</div>
+              <small class="muted" data-text="clockHint">Break deducted mid-shift · 1st 8h = Regular · &gt;8h = OT · 10:00 PM–6:00 AM = +10% NSD</small>
+            </div>
+          </div>
+
+          <details id="exceptionsBox" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Statutory exceptions (Double Holiday / Unworked Holiday)</summary>
+            <div class="exceptions-body">
+              <small id="exceptionsHint" class="muted" data-text="exceptionsHintInactive">Applies when Regular Holiday (or Reg. Hol. + Rest) is selected above.</small>
+              <label class="check-line">
+                <input id="doubleHolidayCheck" type="checkbox">
+                <span data-text="doubleHolidayLabel">Double Regular Holiday (300% base / 390% OT; 390% / 507% on Rest Day)</span>
+              </label>
+              <label class="check-line">
+                <input id="paidUnworkedCheck" type="checkbox">
+                <span data-text="paidUnworkedLabel">Paid unworked Regular Holiday (100% daily pay when 0h worked)</span>
+              </label>
+            </div>
+          </details>
+
+          <div class="utility-row">
+            <button id="sampleBtn" type="button" class="btn-soft" data-text="sampleBtn">Load Sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelBreakdown" class="panel right-col" aria-labelledby="tabBreakdown">
+        <div class="card result-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Total Gross Shift Pay</span>
+            <span id="dayPill" class="status-pill" dir="ltr">Ordinary · 100% / 125% OT</span>
+          </div>
+          <output id="heroOutput" class="num" dir="ltr">₱1,070.00</output>
+          <div id="heroSub" class="sub-metric num" dir="ltr">Base ₱800.00 + OT ₱250.00 + NSD ₱20.00</div>
+
+          <table class="breakdown-table" aria-label="Pay breakdown">
+            <tbody>
+              <tr>
+                <td>
+                  <span data-text="rowRegular">Regular Hours Pay</span>
+                  <small id="formulaReg" class="formula-note num" dir="ltr"></small>
+                </td>
+                <td id="valReg" class="amount-cell num" dir="ltr">₱800.00</td>
+              </tr>
+              <tr>
+                <td>
+                  <span data-text="rowOvertime">Overtime Pay</span>
+                  <small id="formulaOt" class="formula-note num" dir="ltr"></small>
+                </td>
+                <td id="valOt" class="amount-cell num" dir="ltr">₱250.00</td>
+              </tr>
+              <tr>
+                <td>
+                  <span data-text="rowNsdReg">Night Diff (Regular +10%)</span>
+                  <small id="formulaNsdReg" class="formula-note num" dir="ltr"></small>
+                </td>
+                <td id="valNsdReg" class="amount-cell num" dir="ltr">₱20.00</td>
+              </tr>
+              <tr id="rowNsdOtTr">
+                <td>
+                  <span data-text="rowNsdOt">Night Diff (Overtime +10%)</span>
+                  <small id="formulaNsdOt" class="formula-note num" dir="ltr"></small>
+                </td>
+                <td id="valNsdOt" class="amount-cell num" dir="ltr">₱0.00</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" data-text="rowTotal">Total Gross Shift Pay</th>
+                <td id="valTotal" class="amount-cell total-cell num" dir="ltr">₱1,070.00</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="rate-strip">
+            <div class="rate-chip">
+              <span data-text="rateStripReg">Base / hr</span>
+              <strong id="effRegRate" class="num" dir="ltr">₱100.00</strong>
+            </div>
+            <div class="rate-chip">
+              <span data-text="rateStripOt">OT / hr</span>
+              <strong id="effOtRate" class="num" dir="ltr">₱125.00</strong>
+            </div>
+            <div class="rate-chip">
+              <span data-text="rateStripNsd">NSD +10% / hr</span>
+              <strong id="effNsdRate" class="num" dir="ltr">+₱10.00</strong>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="addToLogBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-text="addToLogBtn">Add to Cut-off Log</span>
+            </button>
+            <button id="copySummaryBtn" type="button" class="btn-soft">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummaryBtn">Copy Summary</span>
+            </button>
+            <button id="printSlipBtn" type="button" class="btn-soft">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printSlipBtn">Print A4 Slip</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card log-card">
+          <div class="log-head">
+            <div class="log-title-wrap">
+              <h2 class="card-subtitle" data-text="logTitle">Cut-off Shift Log</h2>
+              <span id="logCountBadge" class="log-badge num" dir="ltr">0 shifts · ₱0.00</span>
+            </div>
+            <div class="log-actions">
+              <button id="exportCsvBtn" type="button" class="btn-mini" data-text="exportCsvBtn" disabled>Export CSV</button>
+              <button id="clearLogBtn" type="button" class="btn-mini-danger" data-text="clearLogBtn" disabled>Clear Log</button>
+            </div>
+          </div>
+          <p id="logEmpty" class="muted" data-text="logEmpty">No shifts logged yet. Tap “Add to Cut-off Log” to total a 15-day payroll cut-off.</p>
+          <ul id="logList" class="log-list" hidden></ul>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort">Local estimate only (Philippines DOLE 2025–2026 rules). Not official legal, HR, or tax advice.</p>
+      </section>
+    </div>
+
+    <section id="printSheet" class="print-sheet" aria-hidden="true">
+      <div class="print-header">
+        <div>
+          <h1>Philippines DOLE Overtime &amp; Night Differential Slip</h1>
+          <p id="printMeta" class="num"></p>
+        </div>
+        <div class="print-tag">PH · DOLE 2025–2026</div>
+      </div>
+      <div id="printBody"></div>
+      <p class="print-disclaimer">Local estimate only based on Philippines DOLE Labor Code (Arts. 83, 86, 87, 93, 94) 2025–2026 baseline. Not official legal, HR, or tax advice.</p>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; DOLE Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
-    </div>
     <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Philippines DOLE Statutory Basis (2025–2026)</h3>
+      <p data-text="rulesFormulaNote"></p>
+      <p data-text="rulesNsdNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-ot-nightdiff&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-ot-nightdiff&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -139,16 +1370,107 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class Philippines-specific app (Beta): UI uses English (en), with #language hidden per R127.
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "PH Overtime & Holiday Pay",
+    "regionBadge": "PH",
+    "help": "Help & DOLE Rules",
+    "close": "Close",
+    "tabCalc": "Calculator",
+    "tabBreakdown": "Breakdown & Log",
+    "lawExpiryBanner": "Statutory review date passed (2025–2026 baseline). Please verify rates against the latest DOLE advisory; calculations remain open for reference.",
+    "mobileTotalLabel": "Total Gross Shift Pay",
+    "mobileViewDetails": "Breakdown",
+    "basisLabel": "Wage rate basis",
+    "basisDaily": "Daily (÷ 8h)",
+    "basisHourly": "Hourly",
+    "basisMonthly": "Monthly",
+    "monthlyFactorLabel": "DOLE annual workdays factor",
+    "factor261": "261 days (5-day wk)",
+    "factor313": "313 days (6-day wk)",
+    "rateLabel": "Base rate (PHP)",
+    "dayTypeLabel": "DOLE day classification",
+    "dayOrdinary": "Ordinary Day",
+    "dayOrdinarySub": "100% · OT 125%",
+    "dayRest": "Rest Day",
+    "dayRestSub": "130% · OT 169%",
+    "daySpecial": "Special Non-Work",
+    "daySpecialSub": "130% · OT 169%",
+    "daySpecialRest": "Special + Rest",
+    "daySpecialRestSub": "150% · OT 195%",
+    "dayRegularHoliday": "Regular Holiday",
+    "dayRegularHolidaySub": "200% · OT 260%",
+    "dayRegularHolidayRest": "Reg. Hol. + Rest",
+    "dayRegularHolidayRestSub": "260% · OT 338%",
+    "dayDoubleHoliday": "Double Reg. Holiday",
+    "dayDoubleHolidayRest": "Double Hol. + Rest",
+    "hoursSectionLabel": "Hours & NSD (10PM–6AM)",
+    "modeHours": "By Hours",
+    "modeClock": "By Shift Clock",
+    "regHoursLabel": "Regular hrs (max 8)",
+    "otHoursLabel": "Overtime hrs (> 8h)",
+    "nsdRegHoursLabel": "NSD hrs (Reg, +10%)",
+    "nsdOtHoursLabel": "NSD hrs (OT, +10%)",
+    "shiftStartLabel": "Clock in",
+    "shiftEndLabel": "Clock out",
+    "breakMinsLabel": "Unpaid break",
+    "clockHint": "Break deducted mid-shift · 1st 8h = Regular · >8h = OT · 10:00 PM–6:00 AM = +10% NSD",
+    "exceptionsSummary": "Statutory exceptions (Double Holiday / Unworked Holiday)",
+    "exceptionsHintInactive": "Applies when Regular Holiday (or Reg. Hol. + Rest) is selected above.",
+    "exceptionsHintActive": "Active for Regular Holiday calculations.",
+    "doubleHolidayLabel": "Double Regular Holiday (300% base / 390% OT; 390% / 507% on Rest Day)",
+    "paidUnworkedLabel": "Paid unworked Regular Holiday (100% daily pay when 0h worked)",
+    "sampleBtn": "Load Sample",
+    "resetBtn": "Reset",
+    "heroLabel": "Total Gross Shift Pay",
+    "rowRegular": "Regular Hours Pay",
+    "rowOvertime": "Overtime Pay",
+    "rowNsdReg": "Night Diff (Regular +10%)",
+    "rowNsdOt": "Night Diff (Overtime +10%)",
+    "rowTotal": "Total Gross Shift Pay",
+    "rateStripReg": "Base / hr",
+    "rateStripOt": "OT / hr",
+    "rateStripNsd": "NSD +10% / hr",
+    "addToLogBtn": "Add to Cut-off Log",
+    "copySummaryBtn": "Copy Summary",
+    "printSlipBtn": "Print A4 Slip",
+    "logTitle": "Cut-off Shift Log",
+    "logEmpty": "No shifts logged yet. Tap “Add to Cut-off Log” to total a 15-day payroll cut-off.",
+    "exportCsvBtn": "Export CSV",
+    "clearLogBtn": "Clear Log",
+    "disclaimerShort": "Local estimate only (Philippines DOLE 2025–2026 rules). Not official legal, HR, or tax advice.",
+    "copied": "Pay breakdown copied to clipboard.",
+    "copyFailed": "Copy failed. Please select and copy from screen.",
+    "sampleLoaded": "Sample holiday + night shift loaded.",
+    "resetDone": "Inputs reset to default.",
+    "logAdded": "Shift added to cut-off log.",
+    "logRemoved": "Shift removed.",
+    "logCleared": "Cut-off log cleared.",
+    "csvExported": "Cut-off CSV downloaded.",
+    "undo": "Undo",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "rulesHeading": "Philippines DOLE Statutory Basis (2025–2026)",
+    "rulesFormulaNote": "Computed strictly per Philippine Labor Code Articles 83, 86, 87, 93, and 94: Ordinary Day = 100% (OT 125%); Rest Day or Special Non-Working Day = 130% (OT 130% × 130% = 169%); Special Day falling on Rest Day = 150% (OT 195%); Regular Holiday = 200% (OT 260%); Regular Holiday on Rest Day = 260% (OT 338%).",
+    "rulesNsdNote": "Night Shift Differential (Art. 86) adds +10% of the applicable hourly rate for work performed between 10:00 PM and 6:00 AM, applied separately on Regular hours (+10% of day hourly rate) and Overtime hours (+10% of OT hourly rate). Monthly-paid conversions use standard DOLE factors (261 days for 5-day workweeks, 313 days for 6-day workweeks).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built specifically for Republic of the Philippines (PH) private-sector DOLE wage computations. All calculations run 100% locally in integer centavos on your device with zero uploads. Results are for local reference and estimation only and do not constitute official legal, payroll, or tax advice—verify company CBAs, exemptions, and DOLE Wage Orders with your HR or DOLE.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1480,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -171,640 +1489,17 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -818,73 +1513,1125 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Philippines DOLE Labor Code (Arts. 83, 86, 87, 93, 94) Overtime, Night Shift Differential & Holiday Pay engine.
+// All monetary values are computed in integer centavos (1 PHP = 100 centavos) for zero rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'PH',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Department of Labor and Employment (DOLE), Republic of the Philippines',
+  officialUrl: 'https://blr.dole.gov.ph/'
+});
+
+const MAX_RATE_CENTS = 100_000_000; // ₱1,000,000.00
+const NSD_RATE = 0.10;
+const REGULAR_DAY_HOURS = 8;
+
+const BASIS_TYPES = Object.freeze(['daily', 'hourly', 'monthly']);
+const MONTHLY_FACTORS = Object.freeze([261, 313]);
+
+const DAY_TYPES = Object.freeze({
+  ordinary: Object.freeze({
+    id: 'ordinary',
+    baseMult: 1.00,
+    otFactor: 1.25,
+    otMult: 1.25,
+    isRegularHoliday: false
+  }),
+  rest: Object.freeze({
+    id: 'rest',
+    baseMult: 1.30,
+    otFactor: 1.30,
+    otMult: 1.69,
+    isRegularHoliday: false
+  }),
+  special: Object.freeze({
+    id: 'special',
+    baseMult: 1.30,
+    otFactor: 1.30,
+    otMult: 1.69,
+    isRegularHoliday: false
+  }),
+  special_rest: Object.freeze({
+    id: 'special_rest',
+    baseMult: 1.50,
+    otFactor: 1.30,
+    otMult: 1.95,
+    isRegularHoliday: false
+  }),
+  regular_holiday: Object.freeze({
+    id: 'regular_holiday',
+    baseMult: 2.00,
+    otFactor: 1.30,
+    otMult: 2.60,
+    isRegularHoliday: true
+  }),
+  regular_holiday_rest: Object.freeze({
+    id: 'regular_holiday_rest',
+    baseMult: 2.60,
+    otFactor: 1.30,
+    otMult: 3.38,
+    isRegularHoliday: true
+  })
+});
+
+function parseUtcDate(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const ms = Date.UTC(year, month - 1, day);
+  const check = new Date(ms);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+    return null;
+  }
+  return ms;
+}
+
+function isLawReviewDue(referenceDate = new Date()) {
+  const dueMs = parseUtcDate(LAW_META.reviewDue);
+  if (dueMs === null) return false;
+  const d = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+  if (!Number.isFinite(d.getTime())) return false;
+  const todayUtcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return todayUtcMs > dueMs;
+}
+
+function clampCents(centsInput, fallback = 80_000) {
+  const n = Number(centsInput);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_RATE_CENTS, Math.max(0, Math.round(n)));
+}
+
+function clampHours(hoursInput, maxHours = 24, fallback = 0) {
+  const n = Number(hoursInput);
+  if (!Number.isFinite(n)) return fallback;
+  const clamped = Math.min(maxHours, Math.max(0, n));
+  return Math.round(clamped * 100) / 100;
+}
+
+function parsePhpToCents(raw, fallback = 0) {
+  if (typeof raw === 'number') return clampCents(Math.round(raw * 100), fallback);
+  const cleaned = String(raw ?? '').replace(/[₱,\s]/g, '').trim();
+  if (!cleaned) return 0;
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n < 0) return fallback;
+  return clampCents(Math.round(n * 100), fallback);
+}
+
+function parseClockMinutes(hhmm, fallbackMinutes = 0) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+  if (!m) return fallbackMinutes;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return fallbackMinutes;
+  return hh * 60 + mm;
+}
+
+function normalizeClockString(hhmm, fallback = '08:00') {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+  if (!m) return fallback;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return fallback;
+  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+
+function splitShiftClock(startHHMM = '14:00', endHHMM = '00:00', breakMinsInput = 60) {
+  const startMin = parseClockMinutes(startHHMM, 14 * 60);
+  let endMin = parseClockMinutes(endHHMM, 0);
+  if (endMin <= startMin) endMin += 1440;
+
+  const totalSpanMins = endMin - startMin;
+  const breakMins = Math.min(totalSpanMins, Math.max(0, Math.round(Number(breakMinsInput) || 0)));
+
+  // Standard PH shift practice: unpaid meal break occurs mid-shift.
+  const breakStart = startMin + Math.floor((totalSpanMins - breakMins) / 2);
+  const breakEnd = breakStart + breakMins;
+
+  let regMins = 0;
+  let otMins = 0;
+  let nsdRegMins = 0;
+  let nsdOtMins = 0;
+  let workedCount = 0;
+
+  for (let m = startMin; m < endMin; m++) {
+    if (m >= breakStart && m < breakEnd) continue;
+    const mod = m % 1440;
+    const isNsd = mod >= 22 * 60 || mod < 6 * 60;
+    if (workedCount < REGULAR_DAY_HOURS * 60) {
+      regMins++;
+      if (isNsd) nsdRegMins++;
+    } else {
+      otMins++;
+      if (isNsd) nsdOtMins++;
+    }
+    workedCount++;
+  }
+
+  const toHrs = mins => Math.round((mins / 60) * 100) / 100;
+  return {
+    totalWorkedHours: toHrs(workedCount),
+    regHours: toHrs(regMins),
+    otHours: toHrs(otMins),
+    nsdRegHours: toHrs(nsdRegMins),
+    nsdOtHours: toHrs(nsdOtMins),
+    breakMins
+  };
+}
+
+function normalizeConfig(input = {}) {
+  const basis = BASIS_TYPES.includes(input.basis) ? input.basis : 'daily';
+  const rateCents = clampCents(input.rateCents, 80_000);
+  const monthlyFactor = MONTHLY_FACTORS.includes(Number(input.monthlyFactor)) ? Number(input.monthlyFactor) : 261;
+  const dayType = Object.hasOwn(DAY_TYPES, input.dayType) ? input.dayType : 'ordinary';
+  const inputMode = input.inputMode === 'clock' ? 'clock' : 'hours';
+
+  const shiftStart = normalizeClockString(input.shiftStart, '14:00');
+  const shiftEnd = normalizeClockString(input.shiftEnd, '00:00');
+  const breakMins = [0, 30, 45, 60, 90].includes(Number(input.breakMins)) ? Number(input.breakMins) : 60;
+
+  const regHours = clampHours(input.regHours, REGULAR_DAY_HOURS, 8);
+  const otHours = clampHours(input.otHours, 16, 2);
+  const nsdRegHours = clampHours(input.nsdRegHours, REGULAR_DAY_HOURS, 2);
+  const nsdOtHours = clampHours(input.nsdOtHours, 16, 0);
+
+  const doubleHoliday = Boolean(input.doubleHoliday);
+  const paidUnworkedHoliday = Boolean(input.paidUnworkedHoliday);
+
+  return {
+    basis,
+    rateCents,
+    monthlyFactor,
+    dayType,
+    inputMode,
+    shiftStart,
+    shiftEnd,
+    breakMins,
+    regHours,
+    otHours,
+    nsdRegHours,
+    nsdOtHours,
+    doubleHoliday,
+    paidUnworkedHoliday
+  };
+}
+
+function resolveRates(cfg) {
+  let dailyCentsExact = 0;
+  let hourlyCentsExact = 0;
+  if (cfg.basis === 'hourly') {
+    hourlyCentsExact = cfg.rateCents;
+    dailyCentsExact = cfg.rateCents * REGULAR_DAY_HOURS;
+  } else if (cfg.basis === 'monthly') {
+    dailyCentsExact = (cfg.rateCents * 12) / cfg.monthlyFactor;
+    hourlyCentsExact = dailyCentsExact / REGULAR_DAY_HOURS;
+  } else {
+    dailyCentsExact = cfg.rateCents;
+    hourlyCentsExact = dailyCentsExact / REGULAR_DAY_HOURS;
+  }
+  return {
+    dailyCentsExact,
+    hourlyCentsExact,
+    dailyCentsRounded: Math.round(dailyCentsExact),
+    hourlyCentsRounded: Math.round(hourlyCentsExact)
+  };
+}
+
+function resolveDayMultipliers(dayType, doubleHoliday) {
+  const base = DAY_TYPES[dayType] || DAY_TYPES.ordinary;
+  if (doubleHoliday && base.isRegularHoliday) {
+    if (base.id === 'regular_holiday_rest') {
+      return {
+        ...base,
+        effectiveId: 'double_holiday_rest',
+        baseMult: 3.90,
+        otFactor: 1.30,
+        otMult: 5.07
+      };
+    }
+    return {
+      ...base,
+      effectiveId: 'double_holiday',
+      baseMult: 3.00,
+      otFactor: 1.30,
+      otMult: 3.90
+    };
+  }
+  return {
+    ...base,
+    effectiveId: base.id
+  };
+}
+
+function calculateShiftPay(rawInput = {}) {
+  const cfg = normalizeConfig(rawInput);
+  const rates = resolveRates(cfg);
+  const mults = resolveDayMultipliers(cfg.dayType, cfg.doubleHoliday);
+
+  let regHours = cfg.regHours;
+  let otHours = cfg.otHours;
+  let nsdRegHours = Math.min(regHours, cfg.nsdRegHours);
+  let nsdOtHours = Math.min(otHours, cfg.nsdOtHours);
+  let clockSplit = null;
+
+  if (cfg.inputMode === 'clock') {
+    clockSplit = splitShiftClock(cfg.shiftStart, cfg.shiftEnd, cfg.breakMins);
+    regHours = clockSplit.regHours;
+    otHours = clockSplit.otHours;
+    nsdRegHours = clockSplit.nsdRegHours;
+    nsdOtHours = clockSplit.nsdOtHours;
+  }
+
+  const unworkedHolidayApplied = Boolean(
+    cfg.paidUnworkedHoliday &&
+    mults.isRegularHoliday &&
+    regHours === 0 &&
+    otHours === 0
+  );
+
+  let regularPayCents = 0;
+  let otPayCents = 0;
+  let nsdRegPayCents = 0;
+  let nsdOtPayCents = 0;
+
+  if (unworkedHolidayApplied) {
+    // DOLE Art. 94: Eligible daily-paid workers receive 100% daily wage when unworked on a Regular Holiday.
+    regularPayCents = Math.round(rates.dailyCentsExact);
+  } else {
+    regularPayCents = Math.round(rates.hourlyCentsExact * mults.baseMult * regHours);
+    otPayCents = Math.round(rates.hourlyCentsExact * mults.otMult * otHours);
+    nsdRegPayCents = Math.round(rates.hourlyCentsExact * mults.baseMult * NSD_RATE * nsdRegHours);
+    nsdOtPayCents = Math.round(rates.hourlyCentsExact * mults.otMult * NSD_RATE * nsdOtHours);
+  }
+
+  const totalNsdPayCents = nsdRegPayCents + nsdOtPayCents;
+  const totalPayCents = regularPayCents + otPayCents + totalNsdPayCents;
+
+  return {
+    config: cfg,
+    rates,
+    multipliers: mults,
+    hours: {
+      regHours,
+      otHours,
+      nsdRegHours,
+      nsdOtHours,
+      totalHours: Math.round((regHours + otHours) * 100) / 100
+    },
+    clockSplit,
+    unworkedHolidayApplied,
+    effectiveRates: {
+      regHourlyCents: Math.round(rates.hourlyCentsExact * mults.baseMult),
+      otHourlyCents: Math.round(rates.hourlyCentsExact * mults.otMult),
+      nsdRegHourlyCents: Math.round(rates.hourlyCentsExact * mults.baseMult * NSD_RATE),
+      nsdOtHourlyCents: Math.round(rates.hourlyCentsExact * mults.otMult * NSD_RATE)
+    },
+    breakdown: {
+      regularPayCents,
+      otPayCents,
+      nsdRegPayCents,
+      nsdOtPayCents,
+      totalNsdPayCents,
+      totalPayCents
+    }
+  };
+}
+
+function summarizeShiftLog(entries = []) {
+  let count = 0;
+  let totalRegHours = 0;
+  let totalOtHours = 0;
+  let totalNsdHours = 0;
+  let regularPayCents = 0;
+  let otPayCents = 0;
+  let totalNsdPayCents = 0;
+  let totalPayCents = 0;
+
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    if (!entry || typeof entry !== 'object') continue;
+    count++;
+    totalRegHours += Number(entry.regHours) || 0;
+    totalOtHours += Number(entry.otHours) || 0;
+    totalNsdHours += (Number(entry.nsdRegHours) || 0) + (Number(entry.nsdOtHours) || 0);
+    regularPayCents += Math.round(Number(entry.regularPayCents) || 0);
+    otPayCents += Math.round(Number(entry.otPayCents) || 0);
+    totalNsdPayCents += Math.round(Number(entry.totalNsdPayCents) || 0);
+    totalPayCents += Math.round(Number(entry.totalPayCents) || 0);
+  }
+
+  return {
+    count,
+    totalRegHours: Math.round(totalRegHours * 100) / 100,
+    totalOtHours: Math.round(totalOtHours * 100) / 100,
+    totalNsdHours: Math.round(totalNsdHours * 100) / 100,
+    regularPayCents,
+    otPayCents,
+    totalNsdPayCents,
+    totalPayCents
+  };
+}
+
+function escapeCsvCell(value) {
+  let str = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+  if (/[",\r\n]/.test(str)) return '"' + str.replaceAll('"', '""') + '"';
+  return str;
+}
+
+function centsToDecimal(cents) {
+  return (Math.round(cents) / 100).toFixed(2);
+}
+
+function buildCsvContent(entries = []) {
+  const header = [
+    'Shift #',
+    'Day Type',
+    'Base Mult (%)',
+    'OT Mult (%)',
+    'Regular Hrs',
+    'OT Hrs',
+    'NSD Hrs (10PM-6AM)',
+    'Regular Pay (PHP)',
+    'OT Pay (PHP)',
+    'NSD Pay (PHP)',
+    'Total Pay (PHP)'
+  ].map(escapeCsvCell).join(',');
+
+  const rows = (Array.isArray(entries) ? entries : []).map((entry, idx) => [
+    idx + 1,
+    entry.dayLabel || entry.dayType || '',
+    Math.round((Number(entry.baseMult) || 1) * 100),
+    Math.round((Number(entry.otMult) || 1.25) * 100),
+    Number(entry.regHours || 0).toFixed(2),
+    Number(entry.otHours || 0).toFixed(2),
+    ((Number(entry.nsdRegHours) || 0) + (Number(entry.nsdOtHours) || 0)).toFixed(2),
+    centsToDecimal(entry.regularPayCents || 0),
+    centsToDecimal(entry.otPayCents || 0),
+    centsToDecimal(entry.totalNsdPayCents || 0),
+    centsToDecimal(entry.totalPayCents || 0)
+  ].map(escapeCsvCell).join(','));
+
+  const totals = summarizeShiftLog(entries);
+  const totalRow = [
+    'TOTAL',
+    '',
+    '',
+    '',
+    totals.totalRegHours.toFixed(2),
+    totals.totalOtHours.toFixed(2),
+    totals.totalNsdHours.toFixed(2),
+    centsToDecimal(totals.regularPayCents),
+    centsToDecimal(totals.otPayCents),
+    centsToDecimal(totals.totalNsdPayCents),
+    centsToDecimal(totals.totalPayCents)
+  ].map(escapeCsvCell).join(',');
+
+  return '\uFEFF' + [header, ...rows, totalRow].join('\r\n') + '\r\n';
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    MAX_RATE_CENTS,
+    NSD_RATE,
+    REGULAR_DAY_HOURS,
+    BASIS_TYPES,
+    MONTHLY_FACTORS,
+    DAY_TYPES,
+    parseUtcDate,
+    isLawReviewDue,
+    clampCents,
+    clampHours,
+    parsePhpToCents,
+    parseClockMinutes,
+    splitShiftClock,
+    normalizeConfig,
+    resolveRates,
+    resolveDayMultipliers,
+    calculateShiftPay,
+    summarizeShiftLog,
+    escapeCsvCell,
+    buildCsvContent
+  };
+}
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
-const storageKey = 'ph-ot-nightdiff.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
+const STATE_KEY = 'ph-ot-nightdiff.state.v1';
+
+const DEFAULT_CONFIG = Object.freeze({
+  basis: 'daily',
+  rateCents: 80_000,
+  monthlyFactor: 261,
+  dayType: 'ordinary',
+  inputMode: 'hours',
+  shiftStart: '14:00',
+  shiftEnd: '00:00',
+  breakMins: 60,
+  regHours: 8,
+  otHours: 2,
+  nsdRegHours: 2,
+  nsdOtHours: 0,
+  doubleHoliday: false,
+  paidUnworkedHoliday: false
+});
+
+const SAMPLE_CONFIG = Object.freeze({
+  basis: 'daily',
+  rateCents: 64_500,
+  monthlyFactor: 261,
+  dayType: 'regular_holiday',
+  inputMode: 'hours',
+  shiftStart: '14:00',
+  shiftEnd: '00:00',
+  breakMins: 60,
+  regHours: 8,
+  otHours: 2,
+  nsdRegHours: 2,
+  nsdOtHours: 1,
+  doubleHoliday: false,
+  paidUnworkedHoliday: false
+});
+
+const PRESETS_BY_BASIS = Object.freeze({
+  daily: [64_500, 80_000, 100_000, 150_000],
+  hourly: [8_063, 10_000, 12_500, 20_000],
+  monthly: [1_500_000, 2_000_000, 3_000_000, 4_500_000]
+});
+
+let state = loadState();
+let activeMobileTab = 'calc';
+let lastUndoSnapshot = null;
+let undoAction = null;
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+
+function loadState() {
+  const fallback = {
+    schemaVersion: 1,
+    config: normalizeConfig(DEFAULT_CONFIG),
+    log: []
+  };
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const config = normalizeConfig(parsed.config || parsed);
+    const log = Array.isArray(parsed.log)
+      ? parsed.log.filter(item => item && typeof item === 'object' && Number.isFinite(item.totalPayCents)).slice(0, 60)
+      : [];
+    return { schemaVersion: 1, config, log };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      config: state.config,
+      log: state.log
+    }));
+  } catch {
+    // Ignore private-mode or quota errors cleanly.
+  }
+}
+
+function formatPhp(cents) {
+  const val = Math.round(Number(cents) || 0) / 100;
+  return '₱' + val.toLocaleString('en-PH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatPresetChip(cents) {
+  const val = Math.round(cents) / 100;
+  if (Number.isInteger(val)) return '₱' + val.toLocaleString('en-PH');
+  return '₱' + val.toFixed(2);
+}
+
+function dayTypeLabel(effectiveId, t) {
+  const map = {
+    ordinary: t.dayOrdinary,
+    rest: t.dayRest,
+    special: t.daySpecial,
+    special_rest: t.daySpecialRest,
+    regular_holiday: t.dayRegularHoliday,
+    regular_holiday_rest: t.dayRegularHolidayRest,
+    double_holiday: t.dayDoubleHoliday,
+    double_holiday_rest: t.dayDoubleHolidayRest
+  };
+  return map[effectiveId] || t.dayOrdinary;
+}
+
+function showToast(message, options = {}) {
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const undoBtn = el('undoBtn');
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
   toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    undoAction = null;
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
   }, durationMs);
 }
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+function setMobileTab(tab) {
+  activeMobileTab = tab === 'breakdown' ? 'breakdown' : 'calc';
+  const isCalc = activeMobileTab === 'calc';
+  el('tabCalc').setAttribute('aria-selected', String(isCalc));
+  el('tabBreakdown').setAttribute('aria-selected', String(!isCalc));
+  el('panelCalc').classList.toggle('is-active', isCalc);
+  el('panelBreakdown').classList.toggle('is-active', !isCalc);
+}
+
+function applyTranslations() {
+  const t = messages.en;
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('version').textContent = RELEASE;
+  el('help').setAttribute('aria-label', t.help);
+  el('close').setAttribute('aria-label', t.close);
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
   if (fb) {
     const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'ph-ot-nightdiff', v: ver, lang: code });
+    const params = new URLSearchParams({ app: 'ph-ot-nightdiff', v: ver, lang: 'en' });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+
+  // Show cross-year alert banner if current date passed LAW_META.reviewDue (remains open).
+  const banner = el('lawExpiryBanner');
+  if (banner) banner.hidden = !isLawReviewDue(new Date());
 }
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function renderPrintSheet(res, logSummary, t) {
+  const printMeta = el('printMeta');
+  const printBody = el('printBody');
+  if (!printMeta || !printBody) return;
+  const label = dayTypeLabel(res.multipliers.effectiveId, t);
+  const basePct = Math.round(res.multipliers.baseMult * 100);
+  const otPct = Math.round(res.multipliers.otMult * 100);
+  printMeta.textContent = `Rate: ${formatPhp(res.rates.dailyCentsRounded)}/day (${formatPhp(res.rates.hourlyCentsRounded)}/hr) · ${label} (${basePct}% / OT ${otPct}%)`;
+
+  let html = `
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>Pay Component</th>
+          <th>Hours &amp; Multiplier</th>
+          <th class="num-col">Amount (PHP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Regular Hours Pay</td>
+          <td>${res.unworkedHolidayApplied ? 'Unworked Regular Holiday (100%)' : `${res.hours.regHours.toFixed(2)}h × ${basePct}%`}</td>
+          <td class="num-col">${formatPhp(res.breakdown.regularPayCents)}</td>
+        </tr>
+        <tr>
+          <td>Overtime Pay</td>
+          <td>${res.hours.otHours.toFixed(2)}h × ${otPct}%</td>
+          <td class="num-col">${formatPhp(res.breakdown.otPayCents)}</td>
+        </tr>
+        <tr>
+          <td>Night Shift Differential (Regular +10%)</td>
+          <td>${res.hours.nsdRegHours.toFixed(2)}h × ${basePct}% × 10%</td>
+          <td class="num-col">${formatPhp(res.breakdown.nsdRegPayCents)}</td>
+        </tr>
+        <tr>
+          <td>Night Shift Differential (Overtime +10%)</td>
+          <td>${res.hours.nsdOtHours.toFixed(2)}h × ${otPct}% × 10%</td>
+          <td class="num-col">${formatPhp(res.breakdown.nsdOtPayCents)}</td>
+        </tr>
+        <tr>
+          <th>Total Gross Shift Pay</th>
+          <th>${res.hours.totalHours.toFixed(2)}h worked</th>
+          <th class="num-col">${formatPhp(res.breakdown.totalPayCents)}</th>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  if (state.log.length > 0) {
+    const rows = state.log.map((item, i) => `
+      <tr>
+        <td>#${i + 1}</td>
+        <td>${escapeHtml(item.dayLabel)}</td>
+        <td class="num-col">${Number(item.regHours).toFixed(2)}h</td>
+        <td class="num-col">${Number(item.otHours).toFixed(2)}h</td>
+        <td class="num-col">${(Number(item.nsdRegHours) + Number(item.nsdOtHours)).toFixed(2)}h</td>
+        <td class="num-col">${formatPhp(item.totalPayCents)}</td>
+      </tr>
+    `).join('');
+    html += `
+      <h2 style="font-size:11pt;margin:10px 0 6px;">Cut-off Shift Log (${logSummary.count} shifts)</h2>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Classification</th>
+            <th class="num-col">Reg</th>
+            <th class="num-col">OT</th>
+            <th class="num-col">NSD</th>
+            <th class="num-col">Total</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr>
+            <th colspan="2">Cut-off Total</th>
+            <th class="num-col">${logSummary.totalRegHours.toFixed(2)}h</th>
+            <th class="num-col">${logSummary.totalOtHours.toFixed(2)}h</th>
+            <th class="num-col">${logSummary.totalNsdHours.toFixed(2)}h</th>
+            <th class="num-col">${formatPhp(logSummary.totalPayCents)}</th>
+          </tr>
+        </tfoot>
+      </table>
+    `;
   }
-  translate();
+
+  printBody.innerHTML = html;
+}
+
+function renderLog(t) {
+  const summary = summarizeShiftLog(state.log);
+  const badge = el('logCountBadge');
+  const empty = el('logEmpty');
+  const list = el('logList');
+  const exportBtn = el('exportCsvBtn');
+  const clearBtn = el('clearLogBtn');
+
+  badge.textContent = `${summary.count} ${summary.count === 1 ? 'shift' : 'shifts'} · ${formatPhp(summary.totalPayCents)}`;
+  const hasItems = summary.count > 0;
+  empty.hidden = hasItems;
+  list.hidden = !hasItems;
+  exportBtn.disabled = !hasItems;
+  clearBtn.disabled = !hasItems;
+
+  if (!hasItems) {
+    list.innerHTML = '';
+    return summary;
+  }
+
+  list.innerHTML = state.log.map((item, idx) => {
+    const nsdTot = Number(item.nsdRegHours || 0) + Number(item.nsdOtHours || 0);
+    return `
+      <li class="log-item">
+        <div class="log-item-info">
+          <strong>#${idx + 1} · ${escapeHtml(item.dayLabel)}</strong>
+          <small class="num" dir="ltr">Reg ${Number(item.regHours).toFixed(2)}h · OT ${Number(item.otHours).toFixed(2)}h · NSD ${nsdTot.toFixed(2)}h</small>
+        </div>
+        <div class="log-item-right">
+          <span class="log-item-total num" dir="ltr">${formatPhp(item.totalPayCents)}</span>
+          <button type="button" class="log-del-btn" data-remove-idx="${idx}" aria-label="Remove shift ${idx + 1}">×</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+
+  for (const btn of list.querySelectorAll('[data-remove-idx]')) {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.removeIdx);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= state.log.length) return;
+      lastUndoSnapshot = { config: { ...state.config }, log: [...state.log] };
+      undoAction = 'log';
+      state.log.splice(idx, 1);
+      saveState();
+      render();
+      showToast(messages.en.logRemoved, { durationMs: 3600, canUndo: true });
+    };
+  }
+  return summary;
+}
+
+function render() {
+  const t = messages.en;
+  const res = calculateShiftPay(state.config);
+  state.config = res.config;
+
+  // Basis & factor pills
+  for (const btn of document.querySelectorAll('[data-basis]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.config.basis));
+  }
+  const isMonthly = state.config.basis === 'monthly';
+  el('monthlyFactorGroup').hidden = !isMonthly;
+  for (const btn of document.querySelectorAll('[data-factor]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.factor) === state.config.monthlyFactor));
+  }
+
+  // Rate input & presets
+  const rateInput = el('rateInput');
+  const displayVal = (state.config.rateCents / 100).toFixed(state.config.rateCents % 100 === 0 ? 0 : 2);
+  if (document.activeElement !== rateInput) rateInput.value = displayVal;
+
+  const presets = PRESETS_BY_BASIS[state.config.basis] || PRESETS_BY_BASIS.daily;
+  for (const btn of document.querySelectorAll('[data-preset-idx]')) {
+    const idx = Number(btn.dataset.presetIdx);
+    const presetCents = presets[idx] ?? 0;
+    btn.dataset.presetCents = String(presetCents);
+    btn.textContent = formatPresetChip(presetCents);
+  }
+  el('rateRefEquiv').textContent = `${formatPhp(res.rates.hourlyCentsRounded)}/hr · ${formatPhp(res.rates.dailyCentsRounded)}/day`;
+
+  // Day type cards
+  for (const btn of document.querySelectorAll('[data-day]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.day === state.config.dayType));
+  }
+
+  // Input mode (Hours vs Shift Clock)
+  const isClock = state.config.inputMode === 'clock';
+  for (const btn of document.querySelectorAll('[data-input-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.inputMode === state.config.inputMode));
+  }
+  el('hoursModePanel').hidden = isClock;
+  el('clockModePanel').hidden = !isClock;
+
+  if (!isClock) {
+    if (document.activeElement !== el('regHoursInput')) el('regHoursInput').value = String(state.config.regHours);
+    if (document.activeElement !== el('otHoursInput')) el('otHoursInput').value = String(state.config.otHours);
+    if (document.activeElement !== el('nsdRegHoursInput')) el('nsdRegHoursInput').value = String(state.config.nsdRegHours);
+    if (document.activeElement !== el('nsdOtHoursInput')) el('nsdOtHoursInput').value = String(state.config.nsdOtHours);
+  } else {
+    if (document.activeElement !== el('shiftStartInput')) el('shiftStartInput').value = state.config.shiftStart;
+    if (document.activeElement !== el('shiftEndInput')) el('shiftEndInput').value = state.config.shiftEnd;
+    el('breakMinsSelect').value = String(state.config.breakMins);
+    const totalNsd = (res.hours.nsdRegHours + res.hours.nsdOtHours).toFixed(2);
+    el('clockSplitChips').textContent = `Reg ${res.hours.regHours.toFixed(2)}h · OT ${res.hours.otHours.toFixed(2)}h · NSD ${totalNsd}h`;
+  }
+
+  // Exceptions (only applicable to Regular Holiday day types)
+  const isRegHol = res.multipliers.isRegularHoliday;
+  const dblCheck = el('doubleHolidayCheck');
+  const unworkedCheck = el('paidUnworkedCheck');
+  dblCheck.checked = state.config.doubleHoliday;
+  unworkedCheck.checked = state.config.paidUnworkedHoliday;
+  dblCheck.disabled = !isRegHol;
+  unworkedCheck.disabled = !isRegHol;
+  dblCheck.closest('.check-line')?.classList.toggle('is-disabled', !isRegHol);
+  unworkedCheck.closest('.check-line')?.classList.toggle('is-disabled', !isRegHol);
+  const excHint = el('exceptionsHint');
+  if (excHint) excHint.textContent = isRegHol ? t.exceptionsHintActive : t.exceptionsHintInactive;
+
+  // Results & Breakdown
+  const label = dayTypeLabel(res.multipliers.effectiveId, t);
+  const basePct = Math.round(res.multipliers.baseMult * 100);
+  const otPct = Math.round(res.multipliers.otMult * 100);
+
+  el('dayPill').textContent = `${label} · ${basePct}% / ${otPct}% OT`;
+  el('heroOutput').textContent = formatPhp(res.breakdown.totalPayCents);
+  el('heroSub').textContent = `Base ${formatPhp(res.breakdown.regularPayCents)} + OT ${formatPhp(res.breakdown.otPayCents)} + NSD ${formatPhp(res.breakdown.totalNsdPayCents)}`;
+
+  el('mobileTotalVal').textContent = formatPhp(res.breakdown.totalPayCents);
+  el('mobileLiveSub').textContent = `${label} · ${basePct}% / ${otPct}% OT`;
+
+  el('formulaReg').textContent = res.unworkedHolidayApplied
+    ? 'Unworked Regular Holiday (100% daily wage)'
+    : `${res.hours.regHours.toFixed(2)}h × ${formatPhp(res.rates.hourlyCentsRounded)} × ${basePct}%`;
+  el('valReg').textContent = formatPhp(res.breakdown.regularPayCents);
+
+  el('formulaOt').textContent = `${res.hours.otHours.toFixed(2)}h × ${formatPhp(res.rates.hourlyCentsRounded)} × ${otPct}%`;
+  el('valOt').textContent = formatPhp(res.breakdown.otPayCents);
+
+  el('formulaNsdReg').textContent = `${res.hours.nsdRegHours.toFixed(2)}h × ${formatPhp(res.effectiveRates.nsdRegHourlyCents)}/hr`;
+  el('valNsdReg').textContent = formatPhp(res.breakdown.nsdRegPayCents);
+
+  el('formulaNsdOt').textContent = `${res.hours.nsdOtHours.toFixed(2)}h × ${formatPhp(res.effectiveRates.nsdOtHourlyCents)}/hr`;
+  el('valNsdOt').textContent = formatPhp(res.breakdown.nsdOtPayCents);
+  el('rowNsdOtTr').hidden = res.hours.nsdOtHours === 0 && res.breakdown.nsdOtPayCents === 0;
+
+  el('valTotal').textContent = formatPhp(res.breakdown.totalPayCents);
+
+  el('effRegRate').textContent = formatPhp(res.effectiveRates.regHourlyCents);
+  el('effOtRate').textContent = formatPhp(res.effectiveRates.otHourlyCents);
+  el('effNsdRate').textContent = '+' + formatPhp(res.effectiveRates.nsdRegHourlyCents);
+
+  const logSummary = renderLog(t);
+  renderPrintSheet(res, logSummary, t);
+}
+
+function updateConfig(patch) {
+  state.config = normalizeConfig({ ...state.config, ...patch });
+  saveState();
+  render();
+}
+
+// Navigation & Dialog
+el('tabCalc').onclick = () => setMobileTab('calc');
+el('tabBreakdown').onclick = () => setMobileTab('breakdown');
+el('jumpBreakdownBtn').onclick = () => setMobileTab('breakdown');
+el('help').onclick = () => el('guide').closest('dialog').showModal();
+
+// Wage basis & rate
+for (const btn of document.querySelectorAll('[data-basis]')) {
+  btn.onclick = () => {
+    const nextBasis = btn.dataset.basis;
+    if (nextBasis === state.config.basis) return;
+    const res = calculateShiftPay(state.config);
+    let nextCents = res.rates.dailyCentsRounded;
+    if (nextBasis === 'hourly') nextCents = res.rates.hourlyCentsRounded;
+    else if (nextBasis === 'monthly') nextCents = Math.round((res.rates.dailyCentsExact * state.config.monthlyFactor) / 12);
+    updateConfig({ basis: nextBasis, rateCents: nextCents });
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-factor]')) {
+  btn.onclick = () => updateConfig({ monthlyFactor: Number(btn.dataset.factor) });
+}
+
+el('rateDown').onclick = () => {
+  const step = state.config.basis === 'monthly' ? 50_000 : state.config.basis === 'hourly' ? 1_000 : 5_000;
+  updateConfig({ rateCents: Math.max(0, state.config.rateCents - step) });
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+
+el('rateUp').onclick = () => {
+  const step = state.config.basis === 'monthly' ? 50_000 : state.config.basis === 'hourly' ? 1_000 : 5_000;
+  updateConfig({ rateCents: state.config.rateCents + step });
+};
+
+el('rateInput').oninput = () => {
+  const raw = el('rateInput').value.trim();
+  if (raw === '') {
+    updateConfig({ rateCents: 0 });
+    return;
+  }
+  const n = Number(raw);
+  if (Number.isFinite(n) && n >= 0) updateConfig({ rateCents: Math.round(n * 100) });
+};
+el('rateInput').onblur = () => render();
+
+for (const btn of document.querySelectorAll('[data-preset-idx]')) {
+  btn.onclick = () => updateConfig({ rateCents: Number(btn.dataset.presetCents) || 0 });
+}
+
+// Day classification
+for (const btn of document.querySelectorAll('[data-day]')) {
+  btn.onclick = () => updateConfig({ dayType: btn.dataset.day });
+}
+
+// Input mode & Hours
+for (const btn of document.querySelectorAll('[data-input-mode]')) {
+  btn.onclick = () => updateConfig({ inputMode: btn.dataset.inputMode });
+}
+
+el('regHoursInput').oninput = () => {
+  const raw = el('regHoursInput').value.trim();
+  if (raw === '') {
+    updateConfig({ regHours: 0 });
+    return;
+  }
+  const v = Number(raw);
+  if (Number.isFinite(v) && v >= 0) updateConfig({ regHours: v });
+};
+el('otHoursInput').oninput = () => {
+  const raw = el('otHoursInput').value.trim();
+  if (raw === '') {
+    updateConfig({ otHours: 0 });
+    return;
+  }
+  const v = Number(raw);
+  if (Number.isFinite(v) && v >= 0) updateConfig({ otHours: v });
+};
+el('nsdRegHoursInput').oninput = () => {
+  const raw = el('nsdRegHoursInput').value.trim();
+  if (raw === '') {
+    updateConfig({ nsdRegHours: 0 });
+    return;
+  }
+  const v = Number(raw);
+  if (Number.isFinite(v) && v >= 0) updateConfig({ nsdRegHours: v });
+};
+el('nsdOtHoursInput').oninput = () => {
+  const raw = el('nsdOtHoursInput').value.trim();
+  if (raw === '') {
+    updateConfig({ nsdOtHours: 0 });
+    return;
+  }
+  const v = Number(raw);
+  if (Number.isFinite(v) && v >= 0) updateConfig({ nsdOtHours: v });
+};
+
+for (const id of ['regHoursInput', 'otHoursInput', 'nsdRegHoursInput', 'nsdOtHoursInput']) {
+  el(id).onblur = () => render();
+}
+
+// Clock inputs
+el('shiftStartInput').oninput = () => updateConfig({ shiftStart: el('shiftStartInput').value });
+el('shiftEndInput').oninput = () => updateConfig({ shiftEnd: el('shiftEndInput').value });
+el('breakMinsSelect').onchange = () => updateConfig({ breakMins: Number(el('breakMinsSelect').value) });
+
+// Exceptions
+el('doubleHolidayCheck').onchange = () => updateConfig({ doubleHoliday: el('doubleHolidayCheck').checked });
+el('paidUnworkedCheck').onchange = () => updateConfig({ paidUnworkedHoliday: el('paidUnworkedCheck').checked });
+
+// Sample & Reset
+el('sampleBtn').onclick = () => {
+  lastUndoSnapshot = { config: { ...state.config }, log: [...state.log] };
+  undoAction = 'config';
+  state.config = normalizeConfig(SAMPLE_CONFIG);
+  saveState();
+  render();
+  showToast(messages.en.sampleLoaded, { durationMs: 3600, canUndo: true });
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { config: { ...state.config }, log: [...state.log] };
+  undoAction = 'config';
+  state.config = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages.en.resetDone, { durationMs: 4200, canUndo: true });
+};
+
+// Cut-off Log actions
+el('addToLogBtn').onclick = () => {
+  const res = calculateShiftPay(state.config);
+  const label = dayTypeLabel(res.multipliers.effectiveId, messages.en);
+  state.log.push({
+    dayType: res.multipliers.effectiveId,
+    dayLabel: label,
+    baseMult: res.multipliers.baseMult,
+    otMult: res.multipliers.otMult,
+    regHours: res.hours.regHours,
+    otHours: res.hours.otHours,
+    nsdRegHours: res.hours.nsdRegHours,
+    nsdOtHours: res.hours.nsdOtHours,
+    regularPayCents: res.breakdown.regularPayCents,
+    otPayCents: res.breakdown.otPayCents,
+    totalNsdPayCents: res.breakdown.totalNsdPayCents,
+    totalPayCents: res.breakdown.totalPayCents
+  });
+  saveState();
+  render();
+  showToast(messages.en.logAdded);
+};
+
+el('clearLogBtn').onclick = () => {
+  if (state.log.length === 0) return;
+  lastUndoSnapshot = { config: { ...state.config }, log: [...state.log] };
+  undoAction = 'log';
+  state.log = [];
+  saveState();
+  render();
+  showToast(messages.en.logCleared, { durationMs: 4200, canUndo: true });
+};
+
+el('exportCsvBtn').onclick = () => {
+  if (state.log.length === 0) return;
+  const csv = buildCsvContent(state.log);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', 'ph-ot-cutoff-log.csv');
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(messages.en.csvExported);
+};
+
+el('copySummaryBtn').onclick = async () => {
+  const res = calculateShiftPay(state.config);
+  const label = dayTypeLabel(res.multipliers.effectiveId, messages.en);
+  const lines = [
+    `PH Overtime & Holiday Pay (${label})`,
+    `Daily Rate: ${formatPhp(res.rates.dailyCentsRounded)} (${formatPhp(res.rates.hourlyCentsRounded)}/hr)`,
+    `Regular (${res.hours.regHours.toFixed(2)}h): ${formatPhp(res.breakdown.regularPayCents)}`,
+    `Overtime (${res.hours.otHours.toFixed(2)}h): ${formatPhp(res.breakdown.otPayCents)}`,
+    `Night Diff +10% (${(res.hours.nsdRegHours + res.hours.nsdOtHours).toFixed(2)}h): ${formatPhp(res.breakdown.totalNsdPayCents)}`,
+    `Total Gross Shift Pay: ${formatPhp(res.breakdown.totalPayCents)}`
+  ];
+  const text = lines.join('\n');
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(messages.en.copied);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? messages.en.copied : messages.en.copyFailed);
+  } catch {
+    showToast(messages.en.copyFailed);
+  }
+};
+
+el('printSlipBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+el('undoBtn').onclick = () => {
+  if (!lastUndoSnapshot) return;
+  if (undoAction === 'log') state.log = lastUndoSnapshot.log;
+  else state.config = normalizeConfig(lastUndoSnapshot.config);
+  lastUndoSnapshot = null;
+  undoAction = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  el('toast').classList.remove('show', 'has-action');
+  el('undoBtn').hidden = true;
+  if (typeof el('toast').hidePopover === 'function') {
+    try { if (el('toast').matches(':popover-open')) el('toast').hidePopover(); } catch {}
+  }
+};
+
 const shareBtn = el('share');
 if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
   shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
     const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
     const title = document.title;
     const summary = url ? `${title} — ${url}` : title;
@@ -899,7 +2646,7 @@ if (shareBtn) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       try {
         await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
+        showToast(messages.en.shareCopied);
         return;
       } catch {}
     }
@@ -913,20 +2660,34 @@ if (shareBtn) {
       area.select();
       const ok = document.execCommand('copy');
       area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
+      showToast(ok ? messages.en.shareCopied : messages.en.shareFailed);
     } catch {
-      showToast(t.shareFailed);
+      showToast(messages.en.shareFailed);
     }
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const dlg = document.querySelector('dialog');
+    if (dlg && !dlg.open) {
+      event.preventDefault();
+      dlg.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+applyTranslations();
+render();
 </script>
 </body>
 </html>

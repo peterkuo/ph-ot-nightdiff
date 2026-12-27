@@ -1,6 +1,6 @@
 {
-  "name": "ph-ot-nightdiff",
-  "short_name": "ph-ot-nightdiff",
+  "name": "PH Overtime & Holiday Pay",
+  "short_name": "PH OT Pay",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
