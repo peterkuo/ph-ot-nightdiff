@@ -44,10 +44,73 @@ const PRESETS_BY_BASIS = Object.freeze({
 });
 
 let state = loadState();
+let lastValidConfig = { ...state.config };
+let inputDrafts = {};
 let activeMobileTab = 'calc';
 let lastUndoSnapshot = null;
 let undoAction = null;
 let toastTimer = 0;
+
+function clearDrafts(fields) {
+  if (!fields) {
+    inputDrafts = {};
+    return;
+  }
+  for (const f of fields) delete inputDrafts[f];
+}
+
+function getActiveDrafts() {
+  if (state.config.inputMode === 'clock') {
+    return Object.hasOwn(inputDrafts, 'ratePhp') ? { ratePhp: inputDrafts.ratePhp } : {};
+  }
+  return { ...inputDrafts };
+}
+
+function formatValidationMessage(res) {
+  const errField = res.errorField;
+  const activeDrafts = getActiveDrafts();
+  const rateVal = Object.hasOwn(activeDrafts, 'ratePhp') ? activeDrafts.ratePhp : (state.config.rateCents / 100).toFixed(2);
+  const regVal = Object.hasOwn(activeDrafts, 'regHours') ? activeDrafts.regHours : String(state.config.regHours);
+  const otVal = Object.hasOwn(activeDrafts, 'otHours') ? activeDrafts.otHours : String(state.config.otHours);
+  const nsdRegVal = Object.hasOwn(activeDrafts, 'nsdRegHours') ? activeDrafts.nsdRegHours : String(state.config.nsdRegHours);
+  const nsdOtVal = Object.hasOwn(activeDrafts, 'nsdOtHours') ? activeDrafts.nsdOtHours : String(state.config.nsdOtHours);
+
+  if (errField === 'ratePhp') {
+    return '⚠ Enter a valid wage rate between ₱0.00 and ₱1,000,000.00 (max 2 decimals).';
+  }
+  if (errField === 'nsdOtHours') {
+    if (res.reason === 'above-hard-max') {
+      return `⚠ NSD OT hours (${nsdOtVal}) cannot exceed OT hours (${otVal}). Adjust inputs to resume calculation.`;
+    }
+    return `⚠ Enter valid NSD OT hours (0 to min(16, OT hours ${otVal}), max 2 decimals).`;
+  }
+  if (errField === 'nsdRegHours') {
+    if (res.reason === 'above-hard-max') {
+      return `⚠ NSD Regular hours (${nsdRegVal}) cannot exceed Regular hours (${regVal}). Adjust inputs to resume calculation.`;
+    }
+    return `⚠ Enter valid NSD Regular hours (0 to min(8, Regular hours ${regVal}), max 2 decimals).`;
+  }
+  if (errField === 'otHours') {
+    return '⚠ Enter valid Overtime hours (0 to 16, max 2 decimals).';
+  }
+  if (errField === 'regHours') {
+    return '⚠ Enter valid Regular hours (0 to 8, max 2 decimals).';
+  }
+  return `⚠ Check inputs (${errField || 'rate/hours'}: ${rateVal}) to resume calculation.`;
+}
+
+function clearFieldInvalidStates() {
+  for (const id of ['rateInput', 'regHoursInput', 'otHoursInput', 'nsdRegHoursInput', 'nsdOtHoursInput']) {
+    const node = el(id);
+    if (!node) continue;
+    node.removeAttribute('aria-invalid');
+    node.removeAttribute('aria-errormessage');
+  }
+  const rErr = el('rateGuardError');
+  if (rErr) { rErr.hidden = true; rErr.textContent = ''; }
+  const hErr = el('hoursGuardError');
+  if (hErr) { hErr.hidden = true; hErr.textContent = ''; }
+}
 
 function loadState() {
   const fallback = {
@@ -72,9 +135,12 @@ function loadState() {
 
 function saveState() {
   try {
+    const check = calculateShiftPay(state.config);
+    const configToPersist = check.actionsAllowed ? state.config : lastValidConfig;
+    if (check.actionsAllowed) lastValidConfig = { ...state.config };
     localStorage.setItem(STATE_KEY, JSON.stringify({
       schemaVersion: 1,
-      config: state.config,
+      config: configToPersist,
       log: state.log
     }));
   } catch {
@@ -189,6 +255,11 @@ function renderPrintSheet(res, logSummary, t) {
   const printMeta = el('printMeta');
   const printBody = el('printBody');
   if (!printMeta || !printBody) return;
+  if (!res.actionsAllowed) {
+    printMeta.textContent = 'Pending valid inputs — calculation retracted.';
+    printBody.innerHTML = `<p class="print-disclaimer">${escapeHtml(formatValidationMessage(res))}</p>`;
+    return;
+  }
   const label = dayTypeLabel(res.multipliers.effectiveId, t);
   const basePct = Math.round(res.multipliers.baseMult * 100);
   const otPct = Math.round(res.multipliers.otMult * 100);
@@ -327,7 +398,8 @@ function renderLog(t) {
 
 function render() {
   const t = messages.en;
-  const res = calculateShiftPay(state.config);
+  const activeDrafts = getActiveDrafts();
+  const res = calculateShiftPay(state.config, { drafts: activeDrafts });
   state.config = res.config;
 
   // Basis & factor pills
@@ -343,7 +415,11 @@ function render() {
   // Rate input & presets
   const rateInput = el('rateInput');
   const displayVal = (state.config.rateCents / 100).toFixed(state.config.rateCents % 100 === 0 ? 0 : 2);
-  if (document.activeElement !== rateInput) rateInput.value = displayVal;
+  if (Object.hasOwn(inputDrafts, 'ratePhp')) {
+    if (document.activeElement !== rateInput) rateInput.value = inputDrafts.ratePhp;
+  } else if (document.activeElement !== rateInput) {
+    rateInput.value = displayVal;
+  }
 
   const presets = PRESETS_BY_BASIS[state.config.basis] || PRESETS_BY_BASIS.daily;
   for (const btn of document.querySelectorAll('[data-preset-idx]')) {
@@ -352,7 +428,9 @@ function render() {
     btn.dataset.presetCents = String(presetCents);
     btn.textContent = formatPresetChip(presetCents);
   }
-  el('rateRefEquiv').textContent = `${formatPhp(res.rates.hourlyCentsRounded)}/hr · ${formatPhp(res.rates.dailyCentsRounded)}/day`;
+  el('rateRefEquiv').textContent = res.errorField === 'ratePhp'
+    ? '—'
+    : `${formatPhp(res.rates.hourlyCentsRounded)}/hr · ${formatPhp(res.rates.dailyCentsRounded)}/day`;
 
   // Day type cards
   for (const btn of document.querySelectorAll('[data-day]')) {
@@ -368,10 +446,15 @@ function render() {
   el('clockModePanel').hidden = !isClock;
 
   if (!isClock) {
-    if (document.activeElement !== el('regHoursInput')) el('regHoursInput').value = String(state.config.regHours);
-    if (document.activeElement !== el('otHoursInput')) el('otHoursInput').value = String(state.config.otHours);
-    if (document.activeElement !== el('nsdRegHoursInput')) el('nsdRegHoursInput').value = String(state.config.nsdRegHours);
-    if (document.activeElement !== el('nsdOtHoursInput')) el('nsdOtHoursInput').value = String(state.config.nsdOtHours);
+    const syncHourInput = (id, draftKey, value) => {
+      const node = el(id);
+      if (document.activeElement === node) return;
+      node.value = Object.hasOwn(inputDrafts, draftKey) ? inputDrafts[draftKey] : String(value);
+    };
+    syncHourInput('regHoursInput', 'regHours', state.config.regHours);
+    syncHourInput('otHoursInput', 'otHours', state.config.otHours);
+    syncHourInput('nsdRegHoursInput', 'nsdRegHours', state.config.nsdRegHours);
+    syncHourInput('nsdOtHoursInput', 'nsdOtHours', state.config.nsdOtHours);
   } else {
     if (document.activeElement !== el('shiftStartInput')) el('shiftStartInput').value = state.config.shiftStart;
     if (document.activeElement !== el('shiftEndInput')) el('shiftEndInput').value = state.config.shiftEnd;
@@ -393,12 +476,68 @@ function render() {
   const excHint = el('exceptionsHint');
   if (excHint) excHint.textContent = isRegHol ? t.exceptionsHintActive : t.exceptionsHintInactive;
 
-  // Results & Breakdown
+  // Validation alerts & clean retraction (PH-OT-NIGHTDIFF-P2-001)
+  clearFieldInvalidStates();
+  const isValid = res.actionsAllowed === true;
+  const resultCard = document.querySelector('.result-card');
+  const mobileBar = document.querySelector('.mobile-live-bar');
+  if (resultCard) resultCard.classList.toggle('is-retracted', !isValid);
+  if (mobileBar) mobileBar.classList.toggle('is-retracted', !isValid);
+
+  el('addToLogBtn').disabled = !isValid;
+  el('copySummaryBtn').disabled = !isValid;
+  el('printSlipBtn').disabled = !isValid;
+
   const label = dayTypeLabel(res.multipliers.effectiveId, t);
   const basePct = Math.round(res.multipliers.baseMult * 100);
   const otPct = Math.round(res.multipliers.otMult * 100);
-
   el('dayPill').textContent = `${label} · ${basePct}% / ${otPct}% OT`;
+
+  if (!isValid) {
+    const errMsg = formatValidationMessage(res);
+    const fieldIdMap = {
+      ratePhp: 'rateInput',
+      regHours: 'regHoursInput',
+      otHours: 'otHoursInput',
+      nsdRegHours: 'nsdRegHoursInput',
+      nsdOtHours: 'nsdOtHoursInput'
+    };
+    const isRateErr = res.errorField === 'ratePhp';
+    const bannerEl = el(isRateErr ? 'rateGuardError' : 'hoursGuardError');
+    if (bannerEl) {
+      bannerEl.textContent = errMsg;
+      bannerEl.hidden = false;
+    }
+    const targetInput = el(fieldIdMap[res.errorField]);
+    if (targetInput && bannerEl) {
+      targetInput.setAttribute('aria-invalid', 'true');
+      targetInput.setAttribute('aria-errormessage', bannerEl.id);
+    }
+
+    el('heroOutput').textContent = '—';
+    el('heroSub').textContent = errMsg;
+    el('mobileTotalVal').textContent = '—';
+    el('mobileLiveSub').textContent = 'Check input limits to resume';
+    el('formulaReg').textContent = '—';
+    el('valReg').textContent = '—';
+    el('formulaOt').textContent = '—';
+    el('valOt').textContent = '—';
+    el('formulaNsdReg').textContent = '—';
+    el('valNsdReg').textContent = '—';
+    el('formulaNsdOt').textContent = '—';
+    el('valNsdOt').textContent = '—';
+    el('rowNsdOtTr').hidden = false;
+    el('valTotal').textContent = '—';
+    el('effRegRate').textContent = '—';
+    el('effOtRate').textContent = '—';
+    el('effNsdRate').textContent = '—';
+
+    const logSummary = renderLog(t);
+    renderPrintSheet(res, logSummary, t);
+    return;
+  }
+
+  // Results & Breakdown
   el('heroOutput').textContent = formatPhp(res.breakdown.totalPayCents);
   el('heroSub').textContent = `Base ${formatPhp(res.breakdown.regularPayCents)} + OT ${formatPhp(res.breakdown.otPayCents)} + NSD ${formatPhp(res.breakdown.totalNsdPayCents)}`;
 
@@ -451,6 +590,7 @@ for (const btn of document.querySelectorAll('[data-basis]')) {
     let nextCents = res.rates.dailyCentsRounded;
     if (nextBasis === 'hourly') nextCents = res.rates.hourlyCentsRounded;
     else if (nextBasis === 'monthly') nextCents = Math.round((res.rates.dailyCentsExact * state.config.monthlyFactor) / 12);
+    clearDrafts(['ratePhp']);
     updateConfig({ basis: nextBasis, rateCents: nextCents });
   };
 }
@@ -461,27 +601,35 @@ for (const btn of document.querySelectorAll('[data-factor]')) {
 
 el('rateDown').onclick = () => {
   const step = state.config.basis === 'monthly' ? 50_000 : state.config.basis === 'hourly' ? 1_000 : 5_000;
+  clearDrafts(['ratePhp']);
   updateConfig({ rateCents: Math.max(0, state.config.rateCents - step) });
 };
 
 el('rateUp').onclick = () => {
   const step = state.config.basis === 'monthly' ? 50_000 : state.config.basis === 'hourly' ? 1_000 : 5_000;
+  clearDrafts(['ratePhp']);
   updateConfig({ rateCents: state.config.rateCents + step });
 };
 
 el('rateInput').oninput = () => {
   const raw = el('rateInput').value.trim();
-  if (raw === '') {
-    updateConfig({ rateCents: 0 });
+  const probe = calculateShiftPay(state.config, { drafts: { ratePhp: raw } });
+  if (!probe.actionsAllowed && probe.errorField === 'ratePhp') {
+    inputDrafts.ratePhp = el('rateInput').value;
+    render();
     return;
   }
-  const n = Number(raw);
-  if (Number.isFinite(n) && n >= 0) updateConfig({ rateCents: Math.round(n * 100) });
+  clearDrafts(['ratePhp']);
+    const cents = parsePhpToCents(raw, state.config.rateCents);
+    updateConfig({ rateCents: cents });
 };
 el('rateInput').onblur = () => render();
 
 for (const btn of document.querySelectorAll('[data-preset-idx]')) {
-  btn.onclick = () => updateConfig({ rateCents: Number(btn.dataset.presetCents) || 0 });
+  btn.onclick = () => {
+    clearDrafts(['ratePhp']);
+    updateConfig({ rateCents: Number(btn.dataset.presetCents) || 0 });
+  };
 }
 
 // Day classification
@@ -494,46 +642,36 @@ for (const btn of document.querySelectorAll('[data-input-mode]')) {
   btn.onclick = () => updateConfig({ inputMode: btn.dataset.inputMode });
 }
 
-el('regHoursInput').oninput = () => {
-  const raw = el('regHoursInput').value.trim();
-  if (raw === '') {
-    updateConfig({ regHours: 0 });
-    return;
-  }
-  const v = Number(raw);
-  if (Number.isFinite(v) && v >= 0) updateConfig({ regHours: v });
-};
-el('otHoursInput').oninput = () => {
-  const raw = el('otHoursInput').value.trim();
-  if (raw === '') {
-    updateConfig({ otHours: 0 });
-    return;
-  }
-  const v = Number(raw);
-  if (Number.isFinite(v) && v >= 0) updateConfig({ otHours: v });
-};
-el('nsdRegHoursInput').oninput = () => {
-  const raw = el('nsdRegHoursInput').value.trim();
-  if (raw === '') {
-    updateConfig({ nsdRegHours: 0 });
-    return;
-  }
-  const v = Number(raw);
-  if (Number.isFinite(v) && v >= 0) updateConfig({ nsdRegHours: v });
-};
-el('nsdOtHoursInput').oninput = () => {
-  const raw = el('nsdOtHoursInput').value.trim();
-  if (raw === '') {
-    updateConfig({ nsdOtHours: 0 });
-    return;
-  }
-  const v = Number(raw);
-  if (Number.isFinite(v) && v >= 0) updateConfig({ nsdOtHours: v });
-};
-
-for (const id of ['regHoursInput', 'otHoursInput', 'nsdRegHoursInput', 'nsdOtHoursInput']) {
-  el(id).onblur = () => render();
+function bindHourInput(inputId, fieldKey, maxLimit) {
+  const node = el(inputId);
+  node.oninput = () => {
+    const raw = node.value.trim();
+    const num = Number(raw);
+    const syntaxValid = raw !== '' && /^\d+(?:\.\d{1,2})?$/.test(raw) && Number.isFinite(num) && num >= 0 && num <= maxLimit;
+    if (!syntaxValid) {
+      inputDrafts[fieldKey] = node.value;
+      render();
+      return;
+    }
+    // Check cross-field constraints via single engine; keep user's entered value in config/drafts without silent clamping.
+    clearDrafts([fieldKey]);
+    const nextCfg = normalizeConfig({ ...state.config, [fieldKey]: num });
+    const nextDrafts = { ...inputDrafts };
+    const probe = calculateShiftPay(nextCfg, { drafts: nextDrafts });
+    if (!probe.actionsAllowed && (probe.errorField === 'nsdOtHours' || probe.errorField === 'nsdRegHours')) {
+      state.config = nextCfg;
+      render();
+      return;
+    }
+    updateConfig({ [fieldKey]: num });
+  };
+  node.onblur = () => render();
 }
+
+bindHourInput('regHoursInput', 'regHours', 8);
+bindHourInput('otHoursInput', 'otHours', 16);
+bindHourInput('nsdRegHoursInput', 'nsdRegHours', 8);
+bindHourInput('nsdOtHoursInput', 'nsdOtHours', 16);
 
 // Clock inputs
 el('shiftStartInput').oninput = () => updateConfig({ shiftStart: el('shiftStartInput').value });
@@ -548,6 +686,7 @@ el('paidUnworkedCheck').onchange = () => updateConfig({ paidUnworkedHoliday: el(
 el('sampleBtn').onclick = () => {
   lastUndoSnapshot = { config: { ...state.config }, log: [...state.log] };
   undoAction = 'config';
+  clearDrafts();
   state.config = normalizeConfig(SAMPLE_CONFIG);
   saveState();
   render();
@@ -557,6 +696,7 @@ el('sampleBtn').onclick = () => {
 el('resetBtn').onclick = () => {
   lastUndoSnapshot = { config: { ...state.config }, log: [...state.log] };
   undoAction = 'config';
+  clearDrafts();
   state.config = normalizeConfig(DEFAULT_CONFIG);
   saveState();
   render();
@@ -565,7 +705,8 @@ el('resetBtn').onclick = () => {
 
 // Cut-off Log actions
 el('addToLogBtn').onclick = () => {
-  const res = calculateShiftPay(state.config);
+  const res = calculateShiftPay(state.config, { drafts: getActiveDrafts() });
+  if (!res.actionsAllowed) return;
   const label = dayTypeLabel(res.multipliers.effectiveId, messages.en);
   state.log.push({
     dayType: res.multipliers.effectiveId,
@@ -612,7 +753,8 @@ el('exportCsvBtn').onclick = () => {
 };
 
 el('copySummaryBtn').onclick = async () => {
-  const res = calculateShiftPay(state.config);
+  const res = calculateShiftPay(state.config, { drafts: getActiveDrafts() });
+  if (!res.actionsAllowed) return;
   const label = dayTypeLabel(res.multipliers.effectiveId, messages.en);
   const lines = [
     `PH Overtime & Holiday Pay (${label})`,
@@ -647,11 +789,14 @@ el('copySummaryBtn').onclick = async () => {
 };
 
 el('printSlipBtn').onclick = () => {
+  const res = calculateShiftPay(state.config, { drafts: getActiveDrafts() });
+  if (!res.actionsAllowed) return;
   if (typeof window.print === 'function') window.print();
 };
 
 el('undoBtn').onclick = () => {
   if (!lastUndoSnapshot) return;
+  clearDrafts();
   if (undoAction === 'log') state.log = lastUndoSnapshot.log;
   else state.config = normalizeConfig(lastUndoSnapshot.config);
   lastUndoSnapshot = null;

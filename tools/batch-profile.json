@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "PH-OT-AMOUNT-001: PHP wage amount with 2 decimal centavos (0..1,000,000.00)",
+      "regional": true
+    },
+    "ratePhpField": {
+      "kind": "field",
+      "basis": "PH-OT-FIELD-RATE-001: Invalid PHP wage retracts total pay and recovers cleanly",
+      "regional": true
+    },
+    "nsdOtHoursField": {
+      "kind": "field",
+      "basis": "PH-OT-NIGHTDIFF-P2-001: NSD OT > OT must retract result instead of silently clamping",
+      "regional": true
+    },
+    "nsdOtLimitBoundary": {
+      "kind": "boundary",
+      "basis": "PH-OT-NIGHTDIFF-P2-001: Exact boundary around NSD OT = OT (3.00h)",
+      "regional": true
+    },
+    "rateMaxBoundary": {
+      "kind": "boundary",
+      "basis": "PH-OT-RATE-MAX-1M: Exact boundary at max wage PHP 1,000,000.00",
+      "regional": true
+    },
+    "ruleSetYearBoundary": {
+      "kind": "boundary",
+      "basis": "PH-OT-RULESET-2026: Half-open window [2018-01-01, 2027-01-01) refuses stale fallback into 2027",
+      "regional": true
+    }
+  }
+}

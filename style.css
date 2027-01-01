@@ -23,9 +23,7 @@
 
 * { box-sizing: border-box; }
 
-@media screen {
-  [hidden] { display: none !important; }
-}
+[hidden] { display: none !important; }
 
 @supports (height: 1svh) {
   :root { --top-gap: clamp(24px, 4svh, 52px); }
@@ -1011,4 +1009,32 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.field-error {
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #d9a0a0;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  background: var(--danger-bg) !important;
+  outline-color: var(--danger);
+}
+
+.is-retracted {
+  opacity: 0.72;
+}
+
+.is-retracted #heroOutput,
+.is-retracted #mobileTotalVal,
+.is-retracted .amount-cell {
+  color: var(--muted);
 }

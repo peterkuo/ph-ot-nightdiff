@@ -1,0 +1,742 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ph-ot-nightdiff",
+  "cases": [
+    {
+      "id": "PH-LAW-CASE1-ORD-OT-2H",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC §4 Case 1",
+        "Labor Code Art. 87"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "ordinary",
+        "regHours": "0",
+        "otHours": "2",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "hourlyCentsRounded": "10000",
+        "otPayCents": "25000",
+        "totalPayCents": "25000"
+      },
+      "derivation": [
+        "hourlyRate = 800 / 8 = PHP 100.00 (10000 centavos)",
+        "Ordinary Day OT multiplier = 125%",
+        "otPay = 10000 * 1.25 * 2 = 25000 centavos (PHP 250.00)"
+      ]
+    },
+    {
+      "id": "PH-LAW-CASE2-ORD-NSD-4H",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S2",
+        "LAW-SPEC §4 Case 2",
+        "Labor Code Art. 86"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "ordinary",
+        "regHours": "4",
+        "otHours": "0",
+        "nsdRegHours": "4",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "regularPayCents": "40000",
+        "nsdRegPayCents": "4000",
+        "totalNsdPayCents": "4000",
+        "totalPayCents": "44000"
+      },
+      "derivation": [
+        "hourlyRate = 800 / 8 = PHP 100.00",
+        "regularPay = 4 * 100.00 * 1.00 = PHP 400.00 (40000 centavos)",
+        "nsdPremium = 4 * 100.00 * 1.00 * 0.10 = PHP 40.00 (4000 centavos)",
+        "totalPay = 40000 + 4000 = 44000 centavos (PHP 440.00)"
+      ]
+    },
+    {
+      "id": "PH-LAW-CASE3-ORD-OT-NSD-2H",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "LAW-SPEC §4 Case 3",
+        "Labor Code Arts. 86 & 87"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "ordinary",
+        "regHours": "0",
+        "otHours": "2",
+        "nsdRegHours": "0",
+        "nsdOtHours": "2",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "otPayCents": "25000",
+        "nsdOtPayCents": "2500",
+        "totalNsdPayCents": "2500",
+        "totalPayCents": "27500"
+      },
+      "derivation": [
+        "hourlyRate = PHP 100.00; Regular OT = 125%; NSD = +10%",
+        "otPay = 2 * 10000 * 1.25 = 25000 centavos",
+        "nsdOtPay = 2 * 10000 * 1.25 * 0.10 = 2500 centavos",
+        "totalPay = 25000 + 2500 = 27500 centavos (PHP 275.00)"
+      ]
+    },
+    {
+      "id": "PH-LAW-CASE4-REST-OT-2H",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC §4 Case 4",
+        "Labor Code Art. 93"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "rest",
+        "regHours": "0",
+        "otHours": "2",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "baseMultPct": "130",
+        "otMultPct": "169",
+        "otPayCents": "33800",
+        "totalPayCents": "33800"
+      },
+      "derivation": [
+        "Rest/Special Day base = 130%; OT = 130% * 130% = 169%",
+        "otPay = 2 * 10000 * 1.69 = 33800 centavos (PHP 338.00)"
+      ]
+    },
+    {
+      "id": "PH-LAW-CASE5-REGHOL-OT-2H",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC §4 Case 5",
+        "Labor Code Art. 94"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "regular_holiday",
+        "regHours": "0",
+        "otHours": "2",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "baseMultPct": "200",
+        "otMultPct": "260",
+        "otPayCents": "52000",
+        "totalPayCents": "52000"
+      },
+      "derivation": [
+        "Regular Holiday base = 200%; OT = 200% * 130% = 260%",
+        "otPay = 2 * 10000 * 2.60 = 52000 centavos (PHP 520.00)"
+      ]
+    },
+    {
+      "id": "PH-DEFAULT-ORD-FULL-SHIFT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "ordinary",
+        "regHours": "8",
+        "otHours": "2",
+        "nsdRegHours": "2",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "regularPayCents": "80000",
+        "otPayCents": "25000",
+        "nsdRegPayCents": "2000",
+        "nsdOtPayCents": "0",
+        "totalNsdPayCents": "2000",
+        "totalPayCents": "107000"
+      },
+      "derivation": [
+        "hourlyRate = PHP 100.00",
+        "reg = 8 * 100 = 800.00; ot = 2 * 125 = 250.00; nsdReg = 2 * 10 = 20.00",
+        "total = 80000 + 25000 + 2000 = 107000 centavos"
+      ]
+    },
+    {
+      "id": "PH-REST-FULL-NSD-BOTH",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "Labor Code Arts. 86 & 93"
+      ],
+      "input": {
+        "basis": "hourly",
+        "ratePhp": "100.00",
+        "monthlyFactor": "261",
+        "dayType": "rest",
+        "regHours": "8",
+        "otHours": "2",
+        "nsdRegHours": "2",
+        "nsdOtHours": "2",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "regularPayCents": "104000",
+        "otPayCents": "33800",
+        "nsdRegPayCents": "2600",
+        "nsdOtPayCents": "3380",
+        "totalNsdPayCents": "5980",
+        "totalPayCents": "143780"
+      },
+      "derivation": [
+        "hourly = 10000; base = 130%; ot = 169%",
+        "reg = 8 * 10000 * 1.30 = 104000; ot = 2 * 10000 * 1.69 = 33800",
+        "nsdReg = 2 * 1300 = 2600; nsdOt = 2 * 1690 = 3380",
+        "total = 104000 + 33800 + 2600 + 3380 = 143780 centavos"
+      ]
+    },
+    {
+      "id": "PH-SPECIAL-REST-150-195",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "DOLE Handbook Special Day on Rest Day"
+      ],
+      "input": {
+        "basis": "hourly",
+        "ratePhp": "100.00",
+        "monthlyFactor": "261",
+        "dayType": "special_rest",
+        "regHours": "8",
+        "otHours": "1",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "baseMultPct": "150",
+        "otMultPct": "195",
+        "regularPayCents": "120000",
+        "otPayCents": "19500",
+        "totalPayCents": "139500"
+      },
+      "derivation": [
+        "Special Non-Working Day falling on Rest Day = 150% base; OT = 150% * 130% = 195%",
+        "reg = 8 * 10000 * 1.50 = 120000; ot = 1 * 10000 * 1.95 = 19500; total = 139500"
+      ]
+    },
+    {
+      "id": "PH-REGHOL-645-OT-2H",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "Labor Code Art. 94"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "645.00",
+        "monthlyFactor": "261",
+        "dayType": "regular_holiday",
+        "regHours": "8",
+        "otHours": "2",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "regularPayCents": "129000",
+        "otPayCents": "41925",
+        "totalPayCents": "170925"
+      },
+      "derivation": [
+        "hourlyExact = 64500 / 8 = 8062.5 centavos",
+        "reg = round(8062.5 * 2.00 * 8) = 129000 centavos (PHP 1,290.00)",
+        "ot = round(8062.5 * 2.60 * 2) = 41925 centavos (PHP 419.25)",
+        "total = 170925 centavos (PHP 1,709.25)"
+      ]
+    },
+    {
+      "id": "PH-REGHOL-REST-260-338",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "DOLE Handbook Regular Holiday on Rest Day"
+      ],
+      "input": {
+        "basis": "hourly",
+        "ratePhp": "100.00",
+        "monthlyFactor": "261",
+        "dayType": "regular_holiday_rest",
+        "regHours": "8",
+        "otHours": "1",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "baseMultPct": "260",
+        "otMultPct": "338",
+        "regularPayCents": "208000",
+        "otPayCents": "33800",
+        "totalPayCents": "241800"
+      },
+      "derivation": [
+        "Regular Holiday on Rest Day = 260% base; OT = 260% * 130% = 338%",
+        "reg = 8 * 10000 * 2.60 = 208000; ot = 1 * 10000 * 3.38 = 33800; total = 241800"
+      ]
+    },
+    {
+      "id": "PH-DOUBLE-HOLIDAY-300-390",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "DOLE Handbook Double Regular Holiday"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "regular_holiday",
+        "regHours": "8",
+        "otHours": "1",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": true,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "effectiveDayCode": "double_holiday",
+        "baseMultPct": "300",
+        "otMultPct": "390",
+        "regularPayCents": "240000",
+        "otPayCents": "39000",
+        "totalPayCents": "279000"
+      },
+      "derivation": [
+        "Double Regular Holiday = 300% base; OT = 300% * 130% = 390%",
+        "reg = 8 * 10000 * 3.00 = 240000; ot = 1 * 10000 * 3.90 = 39000; total = 279000"
+      ]
+    },
+    {
+      "id": "PH-DOUBLE-HOLIDAY-REST-390-507",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "DOLE Handbook Double Regular Holiday on Rest Day"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "regular_holiday_rest",
+        "regHours": "8",
+        "otHours": "1",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": true,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "effectiveDayCode": "double_holiday_rest",
+        "baseMultPct": "390",
+        "otMultPct": "507",
+        "regularPayCents": "312000",
+        "otPayCents": "50700",
+        "totalPayCents": "362700"
+      },
+      "derivation": [
+        "Double Regular Holiday on Rest Day = 390% base; OT = 390% * 130% = 507%",
+        "reg = 8 * 10000 * 3.90 = 312000; ot = 1 * 10000 * 5.07 = 50700; total = 362700"
+      ]
+    },
+    {
+      "id": "PH-UNWORKED-REGHOL-100",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "Labor Code Art. 94 Unworked Regular Holiday"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "800.00",
+        "monthlyFactor": "261",
+        "dayType": "regular_holiday",
+        "regHours": "0",
+        "otHours": "0",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": true
+      },
+      "expected": {
+        "unworkedHolidayApplied": true,
+        "regularPayCents": "80000",
+        "otPayCents": "0",
+        "totalNsdPayCents": "0",
+        "totalPayCents": "80000"
+      },
+      "derivation": [
+        "Unworked eligible Regular Holiday receives 100% of daily basic wage",
+        "dailyWage = 80000 centavos (PHP 800.00)"
+      ]
+    },
+    {
+      "id": "PH-MONTHLY-261-FACTOR",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "DOLE Handbook Equivalent Monthly Rate (261 days)"
+      ],
+      "input": {
+        "basis": "monthly",
+        "ratePhp": "26100.00",
+        "monthlyFactor": "261",
+        "dayType": "ordinary",
+        "regHours": "8",
+        "otHours": "0",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "dailyCentsRounded": "120000",
+        "hourlyCentsRounded": "15000",
+        "totalPayCents": "120000"
+      },
+      "derivation": [
+        "dailyRate = 26100.00 * 12 / 261 = PHP 1,200.00 (120000 centavos)",
+        "hourlyRate = 1200.00 / 8 = PHP 150.00 (15000 centavos)",
+        "8h ordinary pay = 120000 centavos"
+      ]
+    },
+    {
+      "id": "PH-MONTHLY-313-FACTOR",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "DOLE Handbook Equivalent Monthly Rate (313 days)"
+      ],
+      "input": {
+        "basis": "monthly",
+        "ratePhp": "31300.00",
+        "monthlyFactor": "313",
+        "dayType": "ordinary",
+        "regHours": "8",
+        "otHours": "0",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "dailyCentsRounded": "120000",
+        "hourlyCentsRounded": "15000",
+        "totalPayCents": "120000"
+      },
+      "derivation": [
+        "dailyRate = 31300.00 * 12 / 313 = PHP 1,200.00 (120000 centavos)",
+        "hourlyRate = 1200.00 / 8 = PHP 150.00 (15000 centavos)",
+        "8h ordinary pay = 120000 centavos"
+      ]
+    },
+    {
+      "id": "PH-ROUNDING-HALF-UP-64501",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-dole-2018-2026",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC §1 HALF_UP rounding"
+      ],
+      "input": {
+        "basis": "daily",
+        "ratePhp": "645.01",
+        "monthlyFactor": "261",
+        "dayType": "ordinary",
+        "regHours": "1",
+        "otHours": "0",
+        "nsdRegHours": "0",
+        "nsdOtHours": "0",
+        "doubleHoliday": false,
+        "paidUnworkedHoliday": false
+      },
+      "expected": {
+        "hourlyCentsRounded": "8063",
+        "regularPayCents": "8063",
+        "totalPayCents": "8063"
+      },
+      "derivation": [
+        "64501 / 8 = 8062.625 centavos",
+        "round_half_up(8062.625) = 8063 centavos (PHP 80.63)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "PH-OT-AMOUNT-001: PHP wage amount with 2 decimal centavos (0..1,000,000.00)",
+      "digits": 2,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "100000000",
+      "grouped": [
+        "1,000.50",
+        100050
+      ],
+      "extra": [
+        [
+          "800.123",
+          null
+        ],
+        [
+          "-100",
+          null
+        ],
+        [
+          "１０００",
+          100000
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "ratePhpField": {
+        "basis": "PH-OT-FIELD-RATE-001: Invalid PHP wage retracts total pay and recovers cleanly",
+        "field": "ratePhp",
+        "outputId": "totalPayCents",
+        "valid": [
+          "800.00",
+          107000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "800.123",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "800.00",
+            107000
+          ]
+        ]
+      },
+      "nsdOtHoursField": {
+        "basis": "PH-OT-NIGHTDIFF-P2-001: NSD OT > OT must retract result instead of silently clamping",
+        "field": "nsdOtHours",
+        "outputId": "totalPayCents",
+        "valid": [
+          {
+            "otHours": "3",
+            "nsdOtHours": "2"
+          },
+          122000
+        ],
+        "cases": [
+          [
+            {
+              "otHours": "3",
+              "nsdOtHours": "3"
+            },
+            123250
+          ],
+          [
+            {
+              "otHours": "3",
+              "nsdOtHours": "4"
+            },
+            null
+          ],
+          [
+            {
+              "otHours": "3",
+              "nsdOtHours": ""
+            },
+            null
+          ],
+          [
+            {
+              "otHours": "3",
+              "nsdOtHours": "-1"
+            },
+            null
+          ],
+          [
+            {
+              "otHours": "3",
+              "nsdOtHours": "2"
+            },
+            122000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "nsdOtLimitBoundary": {
+        "basis": "PH-OT-NIGHTDIFF-P2-001: Exact boundary around NSD OT = OT (3.00h)",
+        "field": "nsdOtHours",
+        "outputId": "totalPayCents",
+        "before": [
+          {
+            "otHours": "3",
+            "nsdOtHours": "2.99"
+          },
+          123238
+        ],
+        "at": [
+          {
+            "otHours": "3",
+            "nsdOtHours": "3"
+          },
+          123250
+        ],
+        "after": [
+          {
+            "otHours": "3",
+            "nsdOtHours": "3.01"
+          },
+          null
+        ]
+      },
+      "rateMaxBoundary": {
+        "basis": "PH-OT-RATE-MAX-1M: Exact boundary at max wage PHP 1,000,000.00",
+        "field": "ratePhp",
+        "outputId": "dailyCentsRounded",
+        "before": [
+          "999999.99",
+          99999999
+        ],
+        "at": [
+          "1000000.00",
+          100000000
+        ],
+        "after": [
+          "1000000.01",
+          null
+        ]
+      },
+      "ruleSetYearBoundary": {
+        "basis": "PH-OT-RULESET-2026: Half-open window [2018-01-01, 2027-01-01) refuses stale fallback into 2027",
+        "field": "ratePhp",
+        "outputId": "totalPayCents",
+        "before": [
+          {
+            "evaluationDate": "2026-12-30",
+            "ratePhp": "800.00"
+          },
+          107000
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-12-31",
+            "ratePhp": "800.00"
+          },
+          107000
+        ],
+        "after": [
+          {
+            "evaluationDate": "2027-01-01",
+            "ratePhp": "800.00"
+          },
+          null
+        ]
+      }
+    }
+  }
+}

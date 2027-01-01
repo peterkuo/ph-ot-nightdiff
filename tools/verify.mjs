@@ -145,14 +145,63 @@ test('DOLE calculation engine accuracy, integer centavo conservation, and shift 
   assert.equal(calc.clampCents(-500), 0);
   assert.equal(calc.clampCents(NaN, 123), 123);
 
-  // 7. Editing regHours temporarily to 0 does not wipe stored nsdRegHours
+  // 7. Editing regHours temporarily to 0 keeps stored nsdRegHours AND retracts output instead of silently clamping (PH-OT-NIGHTDIFF-P2-001)
   const clearedReg = calc.calculateShiftPay({
     basis: 'daily', rateCents: 80_000, dayType: 'ordinary',
     inputMode: 'hours', regHours: 0, otHours: 2, nsdRegHours: 2, nsdOtHours: 0
   });
   assert.equal(clearedReg.config.nsdRegHours, 2);
-  assert.equal(clearedReg.hours.nsdRegHours, 0);
-  assert.equal(clearedReg.breakdown.nsdRegPayCents, 0);
+  assert.equal(clearedReg.actionsAllowed, false);
+  assert.equal(clearedReg.errorField, 'nsdRegHours');
+  assert.equal(clearedReg.breakdown, null);
+
+  // 7b. PH-OT-NIGHTDIFF-P2-001: OT=3, NSD OT=4 retracts instead of clamping to 3; recovers cleanly at 3 or 2
+  const overNsdOt = calc.calculateShiftPay({
+    basis: 'daily', rateCents: 80_000, dayType: 'ordinary',
+    inputMode: 'hours', regHours: 8, otHours: 3, nsdRegHours: 2, nsdOtHours: 4
+  });
+  assert.equal(overNsdOt.actionsAllowed, false);
+  assert.equal(overNsdOt.errorField, 'nsdOtHours');
+  assert.equal(overNsdOt.config.nsdOtHours, 4);
+  const equalNsdOt = calc.calculateShiftPay({
+    basis: 'daily', rateCents: 80_000, dayType: 'ordinary',
+    inputMode: 'hours', regHours: 8, otHours: 3, nsdRegHours: 2, nsdOtHours: 3
+  });
+  assert.equal(equalNsdOt.actionsAllowed, true);
+  assert.equal(equalNsdOt.breakdown.totalPayCents, 123_250);
+
+  // 7c. BigInt HALF_UP drift fix (edge-300): PHP 31,300/hr * 1.25 * 0.10 * 2.01h = 786412.5 -> 786413 centavos (not float 786412)
+  const edge300 = calc.calculateShiftPay({
+    basis: 'hourly', rateCents: 3_130_000, monthlyFactor: 313, dayType: 'ordinary',
+    inputMode: 'hours', regHours: 4, otHours: 8, nsdRegHours: 3.96, nsdOtHours: 2.01
+  });
+  assert.equal(edge300.actionsAllowed, true);
+  assert.equal(edge300.breakdown.nsdOtPayCents, 786_413);
+  assert.equal(edge300.breakdown.totalPayCents, 45_845_893);
+
+  // 7d. Single-engine adapter check: all descriptor oracles pass through calc.js without duplicated multiplier tables
+  assert.doesNotMatch(read('calc.js'), /baseMult:\s*1\.30|otMult:\s*1\.69|otMult:\s*2\.60/);
+  assert.match(read('calc.js'), /createCalculatorEngine/);
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  for (const oc of oracleDoc.cases) {
+    const res = calc.calculateShiftPay({
+      basis: oc.input.basis,
+      rateCents: Math.round(Number(oc.input.ratePhp) * 100),
+      monthlyFactor: Number(oc.input.monthlyFactor),
+      dayType: oc.input.dayType,
+      inputMode: 'hours',
+      regHours: Number(oc.input.regHours),
+      otHours: Number(oc.input.otHours),
+      nsdRegHours: Number(oc.input.nsdRegHours),
+      nsdOtHours: Number(oc.input.nsdOtHours),
+      doubleHoliday: oc.input.doubleHoliday,
+      paidUnworkedHoliday: oc.input.paidUnworkedHoliday
+    });
+    assert.equal(res.actionsAllowed, true, oc.id);
+    if (oc.expected.totalPayCents !== undefined) {
+      assert.equal(String(res.breakdown.totalPayCents), oc.expected.totalPayCents, oc.id + ' totalPayCents');
+    }
+  }
 
   // 8. CSV export UTF-8 BOM + formula injection escape (R190)
   const csv = calc.buildCsvContent([{
@@ -220,6 +269,7 @@ test('cache and home screen assets are local', () => {
   runInNewContext(read('sw.js') + '\nfor (const f of files) seen.add(f);',
     { self, seen: files, importScripts() {}, RELEASE: 'test' });
   for (const f of files) assert.ok(f.startsWith('./') && existsSync(f), f);
+  assert.ok(files.has('./calc-kit.js') && files.has('./calc-descriptor.js'), 'sw.js must precache calculator-kit scripts');
   for (const [, url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) assert.ok(files.has(url), url);
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.equal(manifest.scope, './');
